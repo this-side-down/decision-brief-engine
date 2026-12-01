@@ -23,12 +23,14 @@ The reference is the [SLSA 1.2 Build requirements](https://slsa.dev/spec/v1.2/bu
 
 | Requirement | Prepared control | Current evidence / remaining work |
 | --- | --- | --- |
-| Consistent process and suitable platform | Fixed source, lockfile, Mock profile and reviewed workflow at one commit; hosted runners; immutable action pins | Source and static policy review; hosted execution must be observed on the current revision |
+| Consistent process and suitable platform | Fixed source, lockfile, Mock profile and reviewed workflow at one commit; hosted runners; immutable action pins | Source/static policy review and hosted validation observed at the checkpoint below; later revisions require fresh checks |
 | Provenance exists and is distributed | Native provenance action targets the exact compressed archive; future consumers verify through GitHub | Unsigned packaging only now; real provenance generation, contents and durable distribution are open |
 | Authentic provenance (L2+) | GitHub OIDC/native attestations; constrained `gh attestation verify` | Real signatures, transparency entry and verification **UNOBSERVED** |
 | Unforgeable provenance (L3) | Trusted reusable wrapper owns the build; no arbitrary caller recipe/input; signing authority isolated from build code | Architecture prepared; inspect a real statement's builder/source fields and assess control-plane protection before any L3 claim |
-| Hosted and isolated builds (L2/L3) | Separate ephemeral hosted build/sign/verify jobs, no self-hosted runners or cross-build caches | Workflow controls inspectable; platform isolation and full L3 requirements assessment remain open |
+| Hosted and isolated builds (L2/L3) | Separate ephemeral hosted build/sign/verify jobs, no self-hosted runners or cross-build caches | Hosted validation build observed; signing/verification execution, platform isolation and full L3 requirements assessment remain open |
 | Consumer policy and negative cases | Exact repository, reusable signer and signer/source digest, `refs/heads/main`, deny self-hosted runners | Local policy doubles reject altered bytes/wrong source/wrong builder; actual cryptographic negative drills remain open |
+
+Observed checkpoint: [unsigned hosted validation run](https://github.com/this-side-down/decision-brief-engine/actions/runs/46702340903) passed for PR head `78400dbcb3d7537f49ef7800231c80e0c334cc47`, tested as merge revision `401087434d096c2b54e035b7acfbe86c1cb669cf`. Node 22.23.5/npm 10.9.9 completed all 21 release-tool tests with no skips, the strict Mock evaluator, all 623 project tests, typecheck, build, packaging and archive inspection. This is historical evidence for those revisions; it does not establish later checks, signing, cryptographic verification or L3 conformance.
 
 ## Validation without signing
 
@@ -43,7 +45,7 @@ node scripts/release/bundle.mjs pack
 node scripts/release/bundle.mjs check
 ```
 
-The packager uses a bounded deterministic ustar/gzip subset with normalized metadata. The checker reads archive bytes without extracting or executing them; it rejects links, unexpected names, source maps, malformed headers and checksum changes. Filesystem-link tests report a specific skip when a Windows host forbids creating links; hosted Linux validation must exercise those cases. Tests using a `gh` policy double are not cryptographic evidence.
+The packager uses a bounded deterministic ustar/gzip subset with normalized metadata: identical `dist/` input produces identical normalized archive bytes. Reproducible application builds across platforms are not established; local and hosted bundles differ. The checker reads archive bytes without extracting or executing them; it rejects links, unexpected names, source maps, malformed headers and checksum changes. Filesystem-link tests report a specific skip when a Windows host forbids creating links; hosted Linux validation must exercise those cases. Tests using a `gh` policy double are not cryptographic evidence.
 
 ## Verify a future approved signed bundle
 
