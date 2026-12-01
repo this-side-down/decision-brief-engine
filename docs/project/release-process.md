@@ -74,6 +74,10 @@ Do not tag for:
 
 This repository does not use semantic-release automation, release branches, or npm publishing as part of the release process.
 
+### Optional compiled bundle provenance
+
+The [GitHub release bundle path](../security/supply-chain.md) prepares a separate downloadable Mock web archive. Pull requests and the manual default `validate` route build and inspect unsigned bytes without signing or creating a release. The future `attest` route is main-only and requires explicit maintainer approval because it publishes public attestations; it is not part of current validation. Before attaching any future bundle to a human-created release, complete the approved signing run and constrained verification, then publish those exact verified bytes. SLSA 1.2 Build L3 is a target requiring further evidence, not a current certification. Existing production delivery remains independently built and unchanged.
+
 ## Release note content
 
 Each GitHub Release should include:

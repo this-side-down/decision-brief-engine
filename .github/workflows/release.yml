@@ -1,0 +1,35 @@
+name: Release bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Attest publishes public provenance; requires separate maintainer approval
+        type: choice
+        options:
+          - validate
+          - attest
+        default: validate
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: inputs.mode == 'validate'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-build.yml
+
+  provenance:
+    if: >-
+      inputs.mode == 'attest' &&
+      github.repository == 'this-side-down/decision-brief-engine' &&
+      github.ref == 'refs/heads/main'
+    # Upper bound for the called workflow; only its signing job uses the writes.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/release-provenance.yml
