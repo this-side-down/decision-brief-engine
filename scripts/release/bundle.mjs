@@ -116,7 +116,7 @@ export function packBundle(root = process.cwd()) {
   return { sha256, files: files.map(({ name }) => name) };
 }
 
-export function checkBundle(root = process.cwd()) {
+export function readValidatedBundle(root = process.cwd()) {
   const output = outputDirectory(root);
   for (const name of [ARCHIVE, 'SHA256SUMS']) {
     const stat = lstatSync(join(output, name));
@@ -127,6 +127,7 @@ export function checkBundle(root = process.cwd()) {
   if (readFileSync(join(output, 'SHA256SUMS'), 'utf8') !== `${sha256}  ${ARCHIVE}\n`) fail('Archive SHA-256 mismatch');
   const tar = gunzipSync(archive, { maxOutputLength: MAX_BYTES + MAX_FILES * 1024 + 1024 });
   const files = [];
+  const entries = [];
   let offset = 0;
   let total = 0;
   while (offset + 512 <= tar.length && !tar.subarray(offset, offset + 512).equals(Buffer.alloc(512))) {
@@ -143,11 +144,17 @@ export function checkBundle(root = process.cwd()) {
     if (name === 'dist/index.html' && size === 0) fail('Empty compiled index.html');
     if (name === LICENSE_ENTRY && !tar.subarray(offset + 512, offset + 512 + size).equals(projectLicense(root))) fail('Project license notice differs from LICENSE');
     files.push(name);
+    entries.push({ name, bytes: Buffer.from(tar.subarray(offset + 512, offset + 512 + size)) });
     offset = next;
   }
   if (tar.length !== offset + 1024 || !tar.subarray(offset).equals(Buffer.alloc(1024))) fail('Invalid archive terminator');
   if (!files.includes('dist/index.html') || !files.some((name) => /^dist\/assets\/.*\.js$/.test(name))) fail('Missing compiled web output');
   if (!files.includes(LICENSE_ENTRY)) fail('Missing project license notice');
+  return { sha256, files, entries };
+}
+
+export function checkBundle(root = process.cwd()) {
+  const { sha256, files } = readValidatedBundle(root);
   return { sha256, files };
 }
 

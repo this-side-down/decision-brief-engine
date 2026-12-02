@@ -3,6 +3,7 @@ dist/
 .vite/
 tmp/
 .local/
+.vercel/
 *.local
 # Logs
 logs
