@@ -57,7 +57,7 @@ jobs:
           printf '%s  decision-brief-engine-mock.tar.gz\n' "$EXPECTED_SHA256" | cmp - SHA256SUMS
           sha256sum --check --strict SHA256SUMS
       # This action ALWAYS publishes an attestation. There is no dry-run option.
-      - name: Publish build provenance (approved future main run only)
+      - name: Publish build provenance (approved main run only)
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           subject-path: ${{ runner.temp }}/release-input/decision-brief-engine-mock.tar.gz
@@ -107,6 +107,7 @@ jobs:
           sha256sum --check --strict SHA256SUMS
           gh attestation verify decision-brief-engine-mock.tar.gz \
             --repo this-side-down/decision-brief-engine \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com \
             --signer-workflow this-side-down/decision-brief-engine/.github/workflows/release-provenance.yml \
             --signer-digest "$EXPECTED_SOURCE" \
             --source-digest "$EXPECTED_SOURCE" \

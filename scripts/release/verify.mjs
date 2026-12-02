@@ -14,6 +14,7 @@ export function verifyProvenance({ root = process.cwd(), source, run = spawnSync
   const result = run('gh', [
     'attestation', 'verify', join(root, '.local', 'release', ARCHIVE),
     '--repo', REPO,
+    '--cert-oidc-issuer', 'https://token.actions.githubusercontent.com',
     '--signer-workflow', SIGNER,
     '--signer-digest', source,
     '--source-digest', source,

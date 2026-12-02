@@ -44,7 +44,7 @@ test('trusted orchestrator owns the build and consumes only its internal artifac
   assert.match(sign, /subject-path: \$\{\{ runner.temp \}\}\/release-input\/decision-brief-engine-mock.tar.gz/);
   const verify = provenance.split('\n  verify:\n')[1];
   assert.doesNotMatch(verify, /id-token:|attestations: write|actions\/checkout|npm |node /);
-  for (const flag of ['--repo this-side-down/decision-brief-engine', '--signer-workflow this-side-down/decision-brief-engine/.github/workflows/release-provenance.yml', '--signer-digest "$EXPECTED_SOURCE"', '--source-digest "$EXPECTED_SOURCE"', '--source-ref "$EXPECTED_REF"', '--deny-self-hosted-runners']) assert.ok(verify.includes(flag), flag);
+  for (const flag of ['--repo this-side-down/decision-brief-engine', '--cert-oidc-issuer https://token.actions.githubusercontent.com', '--signer-workflow this-side-down/decision-brief-engine/.github/workflows/release-provenance.yml', '--signer-digest "$EXPECTED_SOURCE"', '--source-digest "$EXPECTED_SOURCE"', '--source-ref "$EXPECTED_REF"', '--deny-self-hosted-runners']) assert.ok(verify.includes(flag), flag);
 });
 
 test('all external release actions are immutable official pins; no release/deploy operation', () => {

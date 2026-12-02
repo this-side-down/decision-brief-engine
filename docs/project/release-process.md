@@ -42,6 +42,7 @@ Use the following milestone map unless a later ADR or issue explicitly changes i
 | `v0.1.0` | Public demo milestone: mock default, example gallery, export polish, Local Ollama dev tools, gated WebGPU, generation telemetry |
 | `v0.2.0` | Decision Trace milestone: structured recommendation rationale, trace fixtures/eval gates, in-app traceable basis UI, trace-aware Markdown export, and IA polish for understanding/judgment/output hierarchy |
 | `v0.3.0` | Long-Form Decision Capture: hierarchical processing of realistic long decision material, complete source coverage, auditable merge behavior, Mock demonstration, and Local Ollama validation |
+| `v0.4.0` | Verifiable Release Bundles: separately downloadable compiled Mock archive, signed GitHub provenance, constrained consumer verification and scoped build assessment; no new inference capability |
 
 Intermediate `0.x.y` releases should note whether they change product behavior or docs only.
 
@@ -76,7 +77,9 @@ This repository does not use semantic-release automation, release branches, or n
 
 ### Optional compiled bundle provenance
 
-The [GitHub release bundle path](../security/supply-chain.md) prepares a separate downloadable Mock web archive. Pull requests and the manual default `validate` route build and inspect unsigned bytes without signing or creating a release. The future `attest` route is main-only and requires explicit maintainer approval because it publishes public attestations; it is not part of current validation. Before attaching any future bundle to a human-created release, complete the approved signing run and constrained verification, then publish those exact verified bytes. SLSA 1.2 Build L3 is a target requiring further evidence, not a current certification. Existing production delivery remains independently built and unchanged.
+The [GitHub release bundle path](../security/supply-chain.md) provides a separate downloadable Mock web archive. Pull requests and the manual default `validate` route build and inspect unsigned bytes without signing or creating a release. The main-only `attest` route requires explicit maintainer approval because it publishes public attestations. A real signed checkpoint has been validated; the [SLSA 1.2 Build assessment](../security/slsa-build-assessment.md) records its evidence and trust assumptions. This is a self-assessment, not third-party certification.
+
+For each release, merge its version metadata first and confirm CI on the actual final `main` revision. Run the approved `attest` route at that revision, download and inspect the archive, and verify the exact issuer, repository, signer/source commit, source ref and hosted-runner constraints. Retain the archive, `SHA256SUMS` and a downloaded Sigstore attestation bundle. Attach those same bytes to the release, record their source/run/digest in the release notes, then download the published assets and repeat verification. Do not rebuild release assets locally or reuse an older checkpoint as a new version. Human readiness and merge remain required. Existing production delivery remains independently built and unchanged.
 
 ## Release note content
 

@@ -6,13 +6,13 @@ The **Capture Layer** records decisions, risks, constraints, and unresolved ques
 
 ## Status
 
-**Current release:** v0.3.3 — Responsive Workspace and Build Transparency\
+**Source version:** v0.4.0 — Verifiable Release Bundles\
 **Public demo:** https://dbe.this-side-down.com/  
-**Release notes:** https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.3.3
+**Latest published release:** https://github.com/this-side-down/decision-brief-engine/releases/latest
 
 The hosted demo runs in Mock mode by default for reliability. Local Ollama with `qwen3:4b` remains the supported real-generation path for long inputs. Experimental browser inference can be enabled explicitly for short-to-medium notes using WebGPU and WebLLM with `Qwen3.5-4B-q4f16_1-MLC`.
 
-v0.3.3 adds a responsive workspace, in-app Build details for runtime and data handling, and a documented human-directed, AI-assisted development workflow. The required CI check runs tests, typecheck, and build. A manual advisory workflow validates DBE in a pinned Chainguard Wolfi image.
+v0.4.0 adds a downloadable compiled Mock bundle with GitHub build provenance and verification tools. Every published bundle requires verification against its recorded source and builder commit; see the [supply-chain guide](docs/security/supply-chain.md) and [scoped SLSA assessment](docs/security/slsa-build-assessment.md) for the signed checkpoint, release evidence and trust assumptions. This milestone also includes the strict Mock quality exit flag and optional Chainguard Checks and Workspaces. It adds no inference capability.
 
 v0.3.0 added hierarchical processing for realistic long meeting and interview material, source-coverage protection, grounded suggested next steps, canonical Decision Brief generation, deterministic source-bound Decision Trace construction, and typed bounded correction behavior.
 
@@ -58,7 +58,7 @@ Releases require successful GitLab main CI and a staged Vercel production build 
 
 See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
 
-A separate [release bundle provenance path](docs/security/supply-chain.md) validates a downloadable compiled Mock bundle on GitHub. Validation is unsigned and does not deploy or publish a release. Its gated future signing path targets SLSA 1.2 Build L3; real signing, verification and conformance remain unobserved. The independently built Vercel app is outside that scope.
+A separate [release bundle provenance path](docs/security/supply-chain.md) builds and signs a downloadable compiled Mock bundle on GitHub. Pull-request validation remains unsigned; the approved main-only route publishes provenance and verifies the exact archive. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) records the validated checkpoint, platform assumptions and pending final-release distribution gate. The independently built Vercel app is outside that scope.
 
 ## v0.3 Long-Form Decision Capture
 

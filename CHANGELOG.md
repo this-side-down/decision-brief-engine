@@ -12,6 +12,33 @@ This project uses pre-1.0 versioning (`v0.x.y`) for capability milestones rather
 - Improve bounded Capture quality retry effectiveness under #162.
 - Add user-visible cancellation during browser generation.
 
+## v0.4.0 — Verifiable Release Bundles
+
+**2026-12-01**
+
+v0.4.0 adds a separately downloadable compiled Mock web bundle with signed build provenance and verification tools. Final release assets must be built and verified from the merged v0.4.0 source before publication.
+
+### Added
+
+- A fixed GitHub-hosted release build with a bounded static-file archive, archive checksum and safe inventory checker. The archive includes the project MIT license notice as canonical LF bytes in `dist/LICENSE.txt`; inspection requires its presence and integrity.
+- A main-only signing route that isolates GitHub OIDC authority from application and dependency execution, followed by verification against the GitHub issuer, repository, builder, source commit and hosted-runner policy.
+- Consumer verification instructions and a scoped SLSA 1.2 Build assessment with real signed-checkpoint evidence and explicit platform assumptions.
+- An opt-in `--fail-on-quality` evaluator flag: product-quality failures return exit `3` while preserving parseable JSON and the existing report-only default (#196).
+- Optional Chainguard Checks and a Node 22 Workspace for the strict Mock evaluator and full project check (#197).
+
+### Validation evidence
+
+- [Main CI](https://github.com/this-side-down/decision-brief-engine/actions/runs/46817429341) and advisory Chainguard Checks passed at `799463cd914c75fc74db0567db1a61cf2490d467`.
+- The [approved signing run](https://github.com/this-side-down/decision-brief-engine/actions/runs/46818063908) built, signed and verified a historical checkpoint whose source still reported v0.3.3. Native verification accepted its exact bytes and rejected modified bytes, a wrong source commit, a wrong signer workflow, a wrong signer commit and a wrong source ref. This checkpoint is not a v0.4.0 release artifact.
+- Final v0.4.0 CI, signed archive identity and downloaded-release verification remain publication gates; see the [assessment](docs/security/slsa-build-assessment.md).
+
+### Runtime posture
+
+- Mock remains the public default; the release bundle fixes Mock mode and disables experimental browser inference.
+- Local Ollama remains the supported real-generation path for long inputs.
+- Browser WebGPU inference remains experimental and opt-in for short-to-medium notes.
+- Hosted inference remains deferred. This release adds no inference capability and does not change the production deployment.
+
 ## v0.3.3 — Responsive Workspace and Build Transparency
 
 **2026-11-10**
