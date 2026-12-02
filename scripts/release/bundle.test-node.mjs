@@ -15,6 +15,7 @@ function fixture(t) {
   mkdirSync(join(root, 'dist', 'assets'), { recursive: true });
   writeFileSync(join(root, 'dist', 'index.html'), '<script src="/assets/app-123.js"></script>');
   writeFileSync(join(root, 'dist', 'assets', 'app-123.js'), 'console.log("synthetic compiled output");');
+  writeFileSync(join(root, 'LICENSE'), 'Synthetic project permission notice\n');
   return root;
 }
 
@@ -22,11 +23,61 @@ test('canonical archive contains only compiled static files; digest covers compr
   const root = fixture(t);
   const first = packBundle(root);
   assert.deepEqual(checkBundle(root), first);
-  assert.deepEqual(first.files, ['dist/assets/app-123.js', 'dist/index.html']);
+  assert.deepEqual(first.files, ['dist/assets/app-123.js', 'dist/index.html', 'dist/LICENSE.txt']);
   assert.equal(first.sha256, digest(readFileSync(join(root, '.local', 'release', ARCHIVE))));
   utimesSync(join(root, 'dist', 'index.html'), new Date(), new Date());
   assert.deepEqual(packBundle(root), first, 'filesystem times do not change archive bytes');
 });
+
+test('pack requires the project LICENSE and preserves its exact bytes in the archive', (t) => {
+  const root = fixture(t);
+  const notice = readFileSync(join(root, 'LICENSE'));
+  packBundle(root);
+  const tar = gunzipSync(readFileSync(join(root, '.local', 'release', ARCHIVE)));
+  const { start, size } = archiveEntry(tar, 'dist/LICENSE.txt');
+  assert.deepEqual(tar.subarray(start + 512, start + 512 + size), notice);
+  rmSync(join(root, 'LICENSE'));
+  assert.throws(() => packBundle(root), /LICENSE/);
+});
+
+test('CRLF source checkout preserves the canonical LF notice; changed notice content still fails', (t) => {
+  const root = fixture(t);
+  const first = packBundle(root);
+  writeFileSync(join(root, 'LICENSE'), 'Synthetic project permission notice\r\n');
+  assert.deepEqual(checkBundle(root), first, 'an LF archive verifies from a CRLF source checkout');
+  assert.deepEqual(packBundle(root), first, 'checkout CRLF does not change the packaged notice');
+  writeFileSync(join(root, 'LICENSE'), 'Changed project permission notice\r\n');
+  assert.throws(() => checkBundle(root), /license notice differs/);
+});
+
+function archiveEntry(tar, expectedName) {
+  let start = 0;
+  while (start + 512 <= tar.length) {
+    const name = tar.subarray(start, start + 100).toString('ascii').split('\0')[0];
+    if (!name) break;
+    const size = Number.parseInt(tar.subarray(start + 124, start + 136).toString('ascii'), 8);
+    const end = start + 512 + Math.ceil(size / 512) * 512;
+    if (name === expectedName) return { start, end, size };
+    start = end;
+  }
+  assert.fail(`Missing test archive entry: ${expectedName}`);
+}
+
+for (const modification of ['missing', 'changed']) {
+  test(`check rejects a ${modification} license notice even with a rewritten archive checksum`, (t) => {
+    const root = fixture(t);
+    packBundle(root);
+    const archivePath = join(root, '.local', 'release', ARCHIVE);
+    let tar = gunzipSync(readFileSync(archivePath));
+    const { start, end } = archiveEntry(tar, 'dist/LICENSE.txt');
+    if (modification === 'missing') tar = Buffer.concat([tar.subarray(0, start), tar.subarray(end)]);
+    else tar[start + 512] ^= 1;
+    const changed = gzipSync(tar);
+    writeFileSync(archivePath, changed);
+    writeFileSync(join(root, '.local', 'release', 'SHA256SUMS'), `${digest(changed)}  ${ARCHIVE}\n`);
+    assert.throws(() => checkBundle(root), /[Ll]icense notice/);
+  });
+}
 
 for (const forbidden of ['.env', 'source.ts', 'app.js.map', 'id_rsa', 'model.bin']) {
   test(`pack refuses unexpected or sensitive output: ${forbidden}`, (t) => {
@@ -111,7 +162,7 @@ const BUILDER = 'this-side-down/decision-brief-engine/.github/workflows/release-
 
 // Policy test doubles exercise gh argument constraints and failure propagation.
 // They do not create, sign, or cryptographically verify any attestation.
-function policyDouble({ source = SOURCE, builder = BUILDER, sha256, calls = [] } = {}) {
+function policyDouble({ source = SOURCE, builder = BUILDER, issuer = 'https://token.actions.githubusercontent.com', sha256, calls = [] } = {}) {
   return (command, args, options) => {
     calls.push({ command, args, options });
     assert.equal(command, 'gh');
@@ -119,6 +170,7 @@ function policyDouble({ source = SOURCE, builder = BUILDER, sha256, calls = [] }
     const value = (flag) => args[args.indexOf(flag) + 1];
     const matches = args.slice(0, 2).join(' ') === 'attestation verify' &&
       value('--repo') === 'this-side-down/decision-brief-engine' &&
+      value('--cert-oidc-issuer') === issuer &&
       value('--signer-workflow') === builder &&
       value('--signer-digest') === source && value('--source-digest') === source &&
       value('--source-ref') === 'refs/heads/main' && args.includes('--deny-self-hosted-runners') &&
@@ -127,7 +179,7 @@ function policyDouble({ source = SOURCE, builder = BUILDER, sha256, calls = [] }
   };
 }
 
-test('POLICY DOUBLE: fixed repository, reusable builder, source/ref and hosted-runner constraints', (t) => {
+test('POLICY DOUBLE: fixed repository, GitHub issuer, reusable builder, source/ref and hosted-runner constraints', (t) => {
   const root = fixture(t);
   const { sha256 } = packBundle(root);
   const calls = [];
@@ -135,8 +187,8 @@ test('POLICY DOUBLE: fixed repository, reusable builder, source/ref and hosted-r
   assert.equal(calls.length, 1);
 });
 
-for (const [label, metadata] of [['wrong source', { source: 'b'.repeat(40) }], ['wrong builder', { builder: 'other/repo/.github/workflows/other.yml' }]]) {
-  test(`POLICY DOUBLE: ${label} is rejected; cryptographic verification UNOBSERVED`, (t) => {
+for (const [label, metadata] of [['wrong source', { source: 'b'.repeat(40) }], ['wrong builder', { builder: 'other/repo/.github/workflows/other.yml' }], ['wrong issuer', { issuer: 'https://example.invalid' }]]) {
+  test(`POLICY DOUBLE: ${label} is rejected; no cryptographic verification in this test`, (t) => {
     const root = fixture(t);
     const { sha256 } = packBundle(root);
     assert.throws(() => verifyProvenance({ root, source: SOURCE, run: policyDouble({ ...metadata, sha256 }) }), /verification failed/);

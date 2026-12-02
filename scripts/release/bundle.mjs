@@ -7,7 +7,8 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 export const ARCHIVE = 'decision-brief-engine-mock.tar.gz';
 const MAX_BYTES = 128 * 1024 * 1024;
 const MAX_FILES = 4096;
-const STATIC_NAME = /^dist\/(?:index\.html|favicon\.svg|og-image\.png|assets\/[A-Za-z0-9_-][A-Za-z0-9_./-]*\.(?:js|css|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|wasm))$/;
+const LICENSE_ENTRY = 'dist/LICENSE.txt';
+const STATIC_NAME = /^dist\/(?:index\.html|LICENSE\.txt|favicon\.svg|og-image\.png|assets\/[A-Za-z0-9_-][A-Za-z0-9_./-]*\.(?:js|css|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|wasm))$/;
 const fail = (message) => { throw new Error(message); };
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -15,6 +16,16 @@ function safeName(name) {
   if (!STATIC_NAME.test(name) || name.split('/').some((part) => !part || part.startsWith('.') || part === '..') || Buffer.byteLength(name) > 100) {
     fail(`Not an allowed compiled static asset: ${name}`);
   }
+}
+
+function projectLicense(root) {
+  const path = join(root, 'LICENSE');
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size === 0 || stat.size > MAX_BYTES) fail('Unsafe or empty project LICENSE');
+  const bytes = readFileSync(path);
+  // Match the committed LF notice even when a checkout materializes CRLF.
+  // Keep every other byte unchanged; never normalize the downloaded archive.
+  return bytes.filter((byte, index) => byte !== 13 || bytes[index + 1] !== 10);
 }
 
 function collect(dist) {
@@ -82,6 +93,12 @@ function outputDirectory(root, create = false) {
 
 export function packBundle(root = process.cwd()) {
   const files = collect(join(root, 'dist'));
+  const license = projectLicense(root);
+  const existing = files.find(({ name }) => name === LICENSE_ENTRY);
+  if (existing && !existing.bytes.equals(license)) fail('Project license notice differs from LICENSE');
+  if (!existing) files.push({ name: LICENSE_ENTRY, bytes: license });
+  if (files.length > MAX_FILES || files.reduce((total, { bytes }) => total + bytes.length, 0) > MAX_BYTES) fail('Bundle exceeds bounded archive limits');
+  files.sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const blocks = files.flatMap(({ name, bytes }) => [header(name, bytes.length), bytes, Buffer.alloc((512 - bytes.length % 512) % 512)]);
   blocks.push(Buffer.alloc(1024));
   const archive = gzipSync(Buffer.concat(blocks), { level: 9 });
@@ -124,11 +141,13 @@ export function checkBundle(root = process.cwd()) {
     const next = offset + 512 + Math.ceil(size / 512) * 512;
     if (next > tar.length || !tar.subarray(offset + 512 + size, next).equals(Buffer.alloc(next - offset - 512 - size))) fail('Truncated or invalid file padding');
     if (name === 'dist/index.html' && size === 0) fail('Empty compiled index.html');
+    if (name === LICENSE_ENTRY && !tar.subarray(offset + 512, offset + 512 + size).equals(projectLicense(root))) fail('Project license notice differs from LICENSE');
     files.push(name);
     offset = next;
   }
   if (tar.length !== offset + 1024 || !tar.subarray(offset).equals(Buffer.alloc(1024))) fail('Invalid archive terminator');
   if (!files.includes('dist/index.html') || !files.some((name) => /^dist\/assets\/.*\.js$/.test(name))) fail('Missing compiled web output');
+  if (!files.includes(LICENSE_ENTRY)) fail('Missing project license notice');
   return { sha256, files };
 }
 
