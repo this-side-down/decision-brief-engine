@@ -1,6 +1,6 @@
 # Release bundle provenance
 
-DBE has a GitHub-only build and signing path for `decision-brief-engine-mock.tar.gz`, a separately downloadable compiled Mock web bundle. A real signed checkpoint has passed cryptographic verification and rejection checks. The [SLSA 1.2 Build assessment](slsa-build-assessment.md) records the assessed L3 build controls, evidence and platform assumptions. This is a self-assessment, not third-party certification. The v0.4.0 candidate still requires fresh signing at its final merged source and verification of the published release assets.
+DBE has a GitHub-only build and signing path for `decision-brief-engine-mock.tar.gz`, a separately downloadable compiled Mock web bundle. A real signed checkpoint has passed cryptographic verification and rejection checks. The [SLSA 1.2 Build assessment](slsa-build-assessment.md) records the assessed L3 build controls, evidence and platform assumptions. This is a self-assessment, not third-party certification. The [published v0.4.0 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) records the final signed source, archive digest and published-asset verification.
 
 The archive contains allowlisted static files under `dist/`, plus the project `LICENSE` packaged as `dist/LICENSE.txt`. The notice preserves the committed LF bytes: only checkout CRLF sequences are converted to LF, with every other byte unchanged. The checker requires that notice and compares its bytes with the same canonicalized `LICENSE` from the reviewed source checkout; it never normalizes the archive itself. `SHA256SUMS` hashes the actual compressed archive. Application source files, node_modules, source maps, model weights and local configuration are excluded. This is a static web bundle, not an npm package or container. GitLab validation and the independently built Vercel production deployment are outside the assessment. Chainguard Checks, Workspaces and Wolfi compatibility provide separate advisory evidence, not provenance for these bytes.
 
@@ -49,7 +49,7 @@ The bounded ustar/gzip packager normalizes metadata: identical `dist/` and canon
 
 ## Download and verify a release bundle
 
-After a release has published its verified assets, obtain its archive, checksum and attestation bundle from that release. Read the release notes for the **full source commit and signing run**; do not substitute the latest main commit or a locally rebuilt archive. For example, once v0.4.0 is published:
+After a release has published its verified assets, obtain its archive, checksum and attestation bundle from that release. Read the release notes for the **full source commit and signing run**; do not substitute the latest main commit or a locally rebuilt archive. For v0.4.0:
 
 ```sh
 gh release download v0.4.0 --repo this-side-down/decision-brief-engine \
@@ -78,6 +78,28 @@ To verify against the downloaded attestation instead of looking it up, add `--bu
 
 For each new version, human merge of the version metadata and successful CI on the actual final `main` revision come first. A maintainer then approves a fresh `attest` run, downloads its exact archive/checksum, inspects the inventory including project license presence/integrity, and verifies the identity/source policy. The old six-file checkpoint predates the license-notice packaging fix and cannot substitute for this release. Save the attestation with `gh attestation download <archive-path> --repo this-side-down/decision-brief-engine`; it writes a digest-named JSONL file in the current directory (with a dash instead of a colon on Windows). Preserve its bytes under the release asset name `decision-brief-engine-mock.sigstore.jsonl`.
 
-Publish those same three files and record the full source commit, run URL, archive SHA-256 and assessment link in the release notes. Download the published assets and repeat checksum/inventory and constrained bundle verification. A source-code ZIP, older checkpoint or rebuilt archive cannot substitute. This durable distribution and final-download check remains open for the v0.4.0 candidate; the signing workflows do not publish a release automatically.
+Publish those same three files and record the full source commit, run URL, archive SHA-256 and assessment link in the release notes. Download the published assets and repeat checksum/inventory and constrained bundle verification. A source-code ZIP, older checkpoint or rebuilt archive cannot substitute. The v0.4.0 release records this completed distribution gate; the signing workflows do not publish a release automatically.
+
+## Prepare and check Vercel delivery
+
+With Node 22 and GitHub CLI available, keep the original three release assets in the reviewed checkout's `.local/release/`. Use the full signed source and archive SHA-256 from that release. The dependency-free adapter uses the existing bounded archive parser, then verifies the **downloaded native Sigstore bundle** with the fixed issuer/repository/signer/source/main-ref/hosted-runner policy. It also checks the native verified statement's subject, workflow, source dependency and builder. Any failure stops before output writes.
+
+```sh
+node scripts/release/prepare-vercel-output.mjs --root <reviewed-checkout> --source <full-signed-source> --sha256 <archive-sha256> --output <fresh-delivery-directory>
+```
+
+The delivery directory must be absent, have an existing real parent, and sit outside all Git repository ancestry. Links, path collisions and Windows-unsafe names are rejected. Each validated `dist/x` is copied unchanged to `.vercel/output/static/x`; `.vercel/output/config.json` is exactly `{"version":3}` plus LF. No install, application build, `vercel build` or `vercel pull` runs. `release-manifest.json` stays outside the uploaded output and records the public source/archive identity, adapter module hash, configuration hash and each exact archive-to-served path/size/SHA-256 mapping. It contains no account identifiers, local paths or environment values. The adapter/configuration are unsigned; their hashes provide binding evidence, not an extension of the archive's SLSA assessment.
+
+After human merges, require fresh successful GitLab main validation and a reviewed source-tree mapping to the public candidate and signed release inputs. Keep the existing production domains held and rollback deployment retained. Only then may an authorized maintainer upload this prebuilt output to the existing project's **Production** target with domain assignment skipped. Use reviewed tooling and existing project identity without adding linkage files, environment files or other configuration to the delivery directory. The verifier permits only the manifest and `.vercel/output/**`, with an exact static inventory and fixed config.
+
+Obtain the candidate's immutable deployment URL and Production/ready identity from the deployment receipt; a `.vercel.app` hostname alone does not prove immutability. Before any promotion, run:
+
+```sh
+node scripts/release/verify-deployment.mjs --root <reviewed-checkout> --source <full-signed-source> --sha256 <archive-sha256> --output <delivery-directory> --origin https://<immutable-deployment-host>.vercel.app
+```
+
+The verifier repeats native bundle verification, recomputes the manifest from the signed archive, and rejects changed config, missing/extra files, root configuration or links before requesting the deployment. It requires HTTP 200 and exact decoded binary body hashes for `/`, `/index.html` and every static file, with no redirect, credentials, query or cross-origin response. Requests are sequential, limited to 4,097 responses and 256 MiB in total, with a 10-second deadline per response. Its deterministic JSON summary goes to stdout; retain it with the private deployment/source/native-CI/rollback receipt outside the uploaded output. Local policy doubles and loopback gzip tests are not real hosted verification evidence. Hosted Linux must exercise link rejection cases skipped by restricted Windows hosts.
+
+Actual staging and served-file verification remain pending. Browser behavior, MIME types and platform routing/header settings require a separate smoke check. Human approval must identify the verified staged deployment before promoting that same Production deployment; these tools never deploy or promote. GitLab validation, unsigned assembly/configuration and Vercel hosting remain outside the signed archive's Build L3 self-assessment. See Vercel's [Build Output API](https://vercel.com/docs/build-output-api), [static-file mapping](https://vercel.com/docs/build-output-api/primitives#static-files) and [staged deployment options](https://vercel.com/docs/cli/deploy).
 
 References: [SLSA 1.2 Build requirements](https://slsa.dev/spec/v1.2/build-requirements), [GitHub attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), [reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows), [native attestation action](https://github.com/actions/attest), [GitHub CLI verification](https://cli.github.com/manual/gh_attestation_verify), [attestation download](https://cli.github.com/manual/gh_attestation_download).

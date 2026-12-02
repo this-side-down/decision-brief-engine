@@ -58,7 +58,9 @@ Releases require successful GitLab main CI and a staged Vercel production build 
 
 See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
 
-A separate [release bundle provenance path](docs/security/supply-chain.md) builds and signs a downloadable compiled Mock bundle on GitHub. Pull-request validation remains unsigned; the approved main-only route publishes provenance and verifies the exact archive. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) records the validated checkpoint, platform assumptions and pending final-release distribution gate. The independently built Vercel app is outside that scope.
+A separate [release bundle provenance path](docs/security/supply-chain.md) builds and signs a downloadable compiled Mock bundle on GitHub. Pull-request validation remains unsigned; the approved main-only route publishes provenance and verifies the exact archive. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) records the assessed archive scope and platform assumptions; the [v0.4.0 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) records the published assets and verification evidence. The independently built Vercel app is outside that scope.
+
+The [verified delivery tools](docs/security/supply-chain.md#prepare-and-check-vercel-delivery) can prepare those signed static bytes as portable Vercel Build Output and compare every staged response with the original archive. This path still awaits production staging and promotion. Its unsigned adapter, configuration and hosting remain separate from the archive's build assessment.
 
 ## v0.3 Long-Form Decision Capture
 
