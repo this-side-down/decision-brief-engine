@@ -14,7 +14,7 @@ This project uses pre-1.0 versioning (`v0.x.y`) for capability milestones rather
 
 ## v0.4.0 — Verifiable Release Bundles
 
-**Release candidate — publication date pending**
+**2026-12-01**
 
 v0.4.0 adds a separately downloadable compiled Mock web bundle with signed build provenance and verification tools. Final release assets must be built and verified from the merged v0.4.0 source before publication.
 
