@@ -1,0 +1,114 @@
+name: Trusted release provenance
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.mode == 'attest' &&
+      github.repository == 'this-side-down/decision-brief-engine' &&
+      github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-build.yml
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      # No checkout, dependency install, or execution of downloaded/repository code.
+      - name: Require internal artifact identity before download
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+      - name: Download only this orchestrator's build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-input
+          merge-multiple: true
+      - name: Recompute archive digest before signing
+        shell: bash
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.archive-sha256 }}
+          RELEASE_INPUT: ${{ runner.temp }}/release-input
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          cd "$RELEASE_INPUT"
+          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 2
+          test -f decision-brief-engine-mock.tar.gz
+          test ! -L decision-brief-engine-mock.tar.gz
+          test -f SHA256SUMS
+          test ! -L SHA256SUMS
+          printf '%s  decision-brief-engine-mock.tar.gz\n' "$EXPECTED_SHA256" | cmp - SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      # This action ALWAYS publishes an attestation. There is no dry-run option.
+      - name: Publish build provenance (approved future main run only)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ runner.temp }}/release-input/decision-brief-engine-mock.tar.gz
+          push-to-registry: false
+
+  verify:
+    needs: [build, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Require internal artifact identity before download
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+      - name: Download the same internal artifact on a fresh runner
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release-input
+          merge-multiple: true
+      - name: Check bytes and verify constrained provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.archive-sha256 }}
+          EXPECTED_SOURCE: ${{ github.sha }}
+          EXPECTED_REF: ${{ github.ref }}
+          RELEASE_INPUT: ${{ runner.temp }}/release-input
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_REF" = refs/heads/main
+          cd "$RELEASE_INPUT"
+          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 2
+          test -f decision-brief-engine-mock.tar.gz
+          test ! -L decision-brief-engine-mock.tar.gz
+          test -f SHA256SUMS
+          test ! -L SHA256SUMS
+          printf '%s  decision-brief-engine-mock.tar.gz\n' "$EXPECTED_SHA256" | cmp - SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+          gh attestation verify decision-brief-engine-mock.tar.gz \
+            --repo this-side-down/decision-brief-engine \
+            --signer-workflow this-side-down/decision-brief-engine/.github/workflows/release-provenance.yml \
+            --signer-digest "$EXPECTED_SOURCE" \
+            --source-digest "$EXPECTED_SOURCE" \
+            --source-ref "$EXPECTED_REF" \
+            --deny-self-hosted-runners

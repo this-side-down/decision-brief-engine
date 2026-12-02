@@ -1,0 +1,76 @@
+name: Reusable release build
+
+on:
+  workflow_call:
+    outputs:
+      artifact-id:
+        description: Current run artifact owned by this build
+        value: ${{ jobs.build.outputs.artifact-id }}
+      archive-sha256:
+        description: SHA-256 of the actual compressed release archive
+        value: ${{ jobs.build.outputs.archive-sha256 }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CI: true
+      VITE_GENERATION_MODE: mock
+      VITE_ENABLE_WEBGPU_INFERENCE: 'false'
+      VITE_BROWSER_GENERATION_DIAGNOSTICS: 'false'
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      archive-sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - name: Checkout immutable caller source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Confirm checked out revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Setup fixed application runtime without caches
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          package-manager-cache: false
+      - name: Test release tools and workflow boundaries
+        run: node --test scripts/release/*.test-node.mjs
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Strict Mock quality gate
+        run: npm run --silent eval:pipeline -- --mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality
+      - name: Test, typecheck, and compile Mock bundle
+        run: npm run check
+      - name: Package and inspect compiled output
+        id: package
+        run: |
+          node scripts/release/bundle.mjs pack
+          node scripts/release/bundle.mjs check
+      - name: Upload only archive and checksum manifest
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: decision-brief-engine-mock
+          path: |
+            .local/release/decision-brief-engine-mock.tar.gz
+            .local/release/SHA256SUMS
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Require the upload's immutable artifact ID
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]

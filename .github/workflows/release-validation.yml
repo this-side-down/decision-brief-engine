@@ -1,0 +1,14 @@
+name: Release validation
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate release bundle (no signing)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-build.yml

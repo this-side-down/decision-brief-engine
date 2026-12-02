@@ -58,6 +58,8 @@ Releases require successful GitLab main CI and a staged Vercel production build 
 
 See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
 
+A separate [release bundle provenance path](docs/security/supply-chain.md) validates a downloadable compiled Mock bundle on GitHub. Validation is unsigned and does not deploy or publish a release. Its gated future signing path targets SLSA 1.2 Build L3; real signing, verification and conformance remain unobserved. The independently built Vercel app is outside that scope.
+
 ## v0.3 Long-Form Decision Capture
 
 v0.3 processes long decision material through hierarchical Capture, deterministic merge behavior, and source-coverage checks before producing a canonical Decision Brief and traceable Decision Trace.
