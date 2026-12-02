@@ -54,13 +54,11 @@ These optional developer tools require Chainguard access and available allowance
 
 Maintainers use private GitLab for primary development and release validation. This GitHub repository retains the public source history, issues, releases, and reviewed updates. The public demo is hosted on Vercel.
 
-Releases require successful GitLab main CI and a staged Vercel production build from the same revision. GitLab runs `npm ci`, the strict Mock evaluator, and `npm run check`; Vercel uses Node 22, `npm ci`, and `npm run build`. A maintainer verifies the staged app before promoting that deployment. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
+Production serves the unchanged static files from the [published v0.4.0 GitHub-signed Mock bundle](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0). Releases require successful GitLab main CI, reviewed public-source alignment and verification of the staged files. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
 
 See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
 
-A separate [release bundle provenance path](docs/security/supply-chain.md) builds and signs a downloadable compiled Mock bundle on GitHub. Pull-request validation remains unsigned; the approved main-only route publishes provenance and verifies the exact archive. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) records the assessed archive scope and platform assumptions; the [v0.4.0 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) records the published assets and verification evidence. The independently built Vercel app is outside that scope.
-
-The [verified delivery tools](docs/security/supply-chain.md#prepare-and-check-vercel-delivery) can prepare those signed static bytes as portable Vercel Build Output and compare every staged response with the original archive. This path still awaits production staging and promotion. Its unsigned adapter, configuration and hosting remain separate from the archive's build assessment.
+The [verified delivery tools](docs/security/supply-chain.md#prepare-and-check-vercel-delivery) verify the original archive and provenance, then prepare its exact static bytes as Vercel Build Output. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) covers only the archive's GitHub build under its documented platform assumptions. GitLab validation, the unsigned adapter/configuration and Vercel hosting remain outside that scope.
 
 ## v0.3 Long-Form Decision Capture
 
