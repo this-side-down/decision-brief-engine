@@ -6,13 +6,13 @@ The **Capture Layer** records decisions, risks, constraints, and unresolved ques
 
 ## Status
 
-**Source version:** v0.4.1 — Browser Inference Restoration (release pending)\
+**Source version:** v0.4.1 — Browser Inference Restoration\
 **Public demo:** https://dbe.this-side-down.com/  
 **Latest published release:** https://github.com/this-side-down/decision-brief-engine/releases/latest
 
 The hosted demo runs in Mock mode by default for reliability. Local Ollama with `qwen3:4b` remains the supported real-generation path for long inputs. Experimental browser inference can be enabled explicitly for short-to-medium notes using WebGPU and WebLLM with `Qwen3.5-4B-q4f16_1-MLC`.
 
-v0.4.1 prepares a corrected fixed release profile: Mock remains the default, with the existing opt-in WebGPU model and split-stage settings preserved. The recipe fix and regression tests are merged; fresh signing and publication from the final v0.4.1 source are still pending. Production remains temporarily on the retained v0.3.3 deployment, and the published v0.4.0 Mock-only assets remain unchanged.
+v0.4.1 corrects the fixed release profile: Mock remains the default, with the existing opt-in WebGPU model and split-stage settings preserved. Production remains temporarily on the retained v0.3.3 deployment, and the published v0.4.0 Mock-only assets remain unchanged.
 
 v0.4.0 added a downloadable compiled Mock bundle with GitHub build provenance and verification tools. Every published bundle requires verification against its recorded source and builder commit; see the [supply-chain guide](docs/security/supply-chain.md) and [scoped SLSA assessment](docs/security/slsa-build-assessment.md) for release evidence and trust assumptions.
 
