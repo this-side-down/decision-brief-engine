@@ -14,9 +14,9 @@ This project uses pre-1.0 versioning (`v0.x.y`) for capability milestones rather
 
 ## v0.4.1 — Browser Inference Restoration
 
-**Release date pending**
+**2026-12-03**
 
-v0.4.1 prepares a corrected release bundle that keeps Mock as the default while preserving the existing opt-in browser inference path. Fresh signing and publication from the final v0.4.1 source remain pending.
+v0.4.1 corrects the fixed release recipe to keep Mock as the default while preserving the existing opt-in browser inference path.
 
 ### Fixed
 
