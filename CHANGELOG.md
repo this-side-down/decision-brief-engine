@@ -12,11 +12,33 @@ This project uses pre-1.0 versioning (`v0.x.y`) for capability milestones rather
 - Improve bounded Capture quality retry effectiveness under #162.
 - Add user-visible cancellation during browser generation.
 
+## v0.4.1 — Browser Inference Restoration
+
+**Release date pending**
+
+v0.4.1 prepares a corrected release bundle that keeps Mock as the default while preserving the existing opt-in browser inference path. Fresh signing and publication from the final v0.4.1 source remain pending.
+
+### Fixed
+
+- Restored the fixed build profile's WebGPU opt-in with the existing `Qwen3.5-4B-q4f16_1-MLC` model and split-stage generation; browser diagnostics remain disabled (#204).
+- Added regression tests for Mock default, stored preferences, disabled features, the Ollama lock and rendered mode controls. Existing unit-test scenarios isolate their environment without changing generation or quality expectations.
+
+### Validation evidence
+
+- The merged recipe fix passed [main CI](https://github.com/this-side-down/decision-brief-engine/actions/runs/47058146648) with 633 tests, typecheck and build; advisory Chainguard Checks also passed.
+- [Unsigned fixed-profile validation](https://github.com/this-side-down/decision-brief-engine/actions/runs/47056816911) passed all 65 release-tool tests without skips. This is validation of the recipe fix, not a signed v0.4.1 release artifact.
+
+### Runtime posture
+
+- Production remains temporarily on the retained v0.3.3 deployment with Mock default and explicit browser-model download consent.
+- Published v0.4.0 Mock-only assets remain immutable. A corrected signed release and any production promotion require later review and verification.
+- No new model, dependency, generation algorithm or quality threshold is introduced.
+
 ## v0.4.0 — Verifiable Release Bundles
 
 **2026-12-01**
 
-v0.4.0 adds a separately downloadable compiled Mock web bundle with signed build provenance and verification tools. Final release assets must be built and verified from the merged v0.4.0 source before publication.
+v0.4.0 added a separately downloadable compiled Mock web bundle with signed build provenance and verification tools. Its final source, archive and published-asset verification are recorded in the [published release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0).
 
 ### Added
 
@@ -30,7 +52,7 @@ v0.4.0 adds a separately downloadable compiled Mock web bundle with signed build
 
 - [Main CI](https://github.com/this-side-down/decision-brief-engine/actions/runs/46817429341) and advisory Chainguard Checks passed at `799463cd914c75fc74db0567db1a61cf2490d467`.
 - The [approved signing run](https://github.com/this-side-down/decision-brief-engine/actions/runs/46818063908) built, signed and verified a historical checkpoint whose source still reported v0.3.3. Native verification accepted its exact bytes and rejected modified bytes, a wrong source commit, a wrong signer workflow, a wrong signer commit and a wrong source ref. This checkpoint is not a v0.4.0 release artifact.
-- Final v0.4.0 CI, signed archive identity and downloaded-release verification remain publication gates; see the [assessment](docs/security/slsa-build-assessment.md).
+- Final v0.4.0 CI, signed archive identity and downloaded-release verification are recorded in the [published release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0); the historical checkpoint above remains distinct.
 
 ### Runtime posture
 
