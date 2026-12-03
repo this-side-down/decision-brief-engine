@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_WEBGPU_MODEL_ID,
   getWebGpuConfig,
@@ -7,11 +7,13 @@ import {
 } from "./webGpuConfig";
 
 describe("webGpuConfig", () => {
-  afterEach(() => {
-    delete process.env.VITE_WEBGPU_MODEL_ID;
-    delete process.env.VITE_WEBGPU_TIMEOUT_MS;
-    delete process.env.VITE_WEBGPU_SPLIT_STAGE;
+  beforeEach(() => {
+    vi.stubEnv("VITE_WEBGPU_MODEL_ID", undefined);
+    vi.stubEnv("VITE_WEBGPU_TIMEOUT_MS", undefined);
+    vi.stubEnv("VITE_WEBGPU_SPLIT_STAGE", undefined);
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   it("falls back to the default model ID when Vite env is unavailable", () => {
     expect(getWebGpuConfig().modelId).toBe(DEFAULT_WEBGPU_MODEL_ID);

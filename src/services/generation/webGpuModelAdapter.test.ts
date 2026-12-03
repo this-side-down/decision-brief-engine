@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ChatCompletionRequest, MLCEngineInterface } from "@mlc-ai/web-llm";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { STRATEGY_DECISION_BRIEF } from "../../data/briefTypes";
 import q4CaptureLayer from "../../../fixtures/examples/q4-workforce-allocation/expected-capture-layer.json";
 import q4DecisionTrace from "../../../fixtures/examples/q4-workforce-allocation/expected-decision-trace.json";
@@ -32,6 +32,13 @@ import { getWebGpuEvalContext, createWebGpuModelAdapter, normalizeWebGpuStructur
 import { BROWSER_GENERATION_DIAGNOSTICS_ENV } from "./browserGenerationDiagnostics";
 import * as browserGenerationLocalCapture from "./browserGenerationLocalCapture";
 import { parseDecisionBriefSections } from "../../evaluation/decisionBriefWritingChecks";
+
+beforeEach(() => {
+  vi.stubEnv("VITE_WEBGPU_MODEL_ID", undefined);
+  vi.stubEnv("VITE_WEBGPU_SPLIT_STAGE", undefined);
+});
+
+afterEach(() => vi.unstubAllEnvs());
 
 type MockCreateHandler = (
   request: ChatCompletionRequest,

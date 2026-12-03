@@ -26,12 +26,14 @@ Pre-1.0 versions describe product milestones, not strict mature semver guarantee
 
 Each release should make clear which inference and deployment states exist:
 
-- mocked/static public Vercel demo
+- Mock-default public Vercel demo with explicit opt-in browser inference; production is temporarily restored to the retained v0.3.3 deployment
 - local Ollama + `qwen3:4b` inference for development and evaluation (higher-quality local path)
-- experimental gated browser WebGPU inference (`VITE_ENABLE_WEBGPU_INFERENCE=true`; not public by default)
+- experimental opt-in WebGPU inference (`VITE_ENABLE_WEBGPU_INFERENCE=true`), preserving the existing `Qwen3.5-4B-q4f16_1-MLC` model and split-stage setting in the fixed release recipe
 - deferred public hosted inference
 
 Do not describe the public demo as hosted inference. Do not describe local Ollama mode as a general-user default for the public app.
+
+The published v0.4.0 archive is immutable and Mock-only. The corrected Mock-default/WebGPU-opt-in recipe requires a future reviewed version, fresh build/signing and published-asset verification; no corrected signed release exists yet. Test the actual compiled selector, disclosure and cancellation as well as Mock generation before promotion. Model-loading availability does not establish successful inference or quality.
 
 ## Milestone mapping
 
