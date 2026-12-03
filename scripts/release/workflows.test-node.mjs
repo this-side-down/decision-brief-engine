@@ -20,7 +20,17 @@ test('PR validation cannot reach signing authority; manual mode defaults to vali
 
 test('reusable build has fixed source, commands, profile and no signing, secrets or caches', () => {
   assert.match(build, /ref: \$\{\{ github.sha \}\}/);
-  for (const required of ['persist-credentials: false', 'node-version: 22.23.5', 'package-manager-cache: false', 'run: npm ci', '--mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality', 'run: npm run check', 'VITE_GENERATION_MODE: mock', "VITE_ENABLE_WEBGPU_INFERENCE: 'false'", "VITE_BROWSER_GENERATION_DIAGNOSTICS: 'false'"]) assert.ok(build.includes(required), required);
+  for (const required of ['persist-credentials: false', 'node-version: 22.23.5', 'package-manager-cache: false', 'run: npm ci', '--mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality', 'run: npm run check']) assert.ok(build.includes(required), required);
+  const profileEntries = [...build.matchAll(/^      (VITE_[A-Z_]+): (.+)$/gm)].map(([, name, value]) => [name, value]);
+  assert.equal(profileEntries.length, 5, 'Only the five fixed profile values are permitted');
+  const fixedProfile = Object.fromEntries(profileEntries);
+  assert.deepEqual(fixedProfile, {
+    VITE_GENERATION_MODE: 'mock',
+    VITE_ENABLE_WEBGPU_INFERENCE: "'true'",
+    VITE_WEBGPU_MODEL_ID: 'Qwen3.5-4B-q4f16_1-MLC',
+    VITE_WEBGPU_SPLIT_STAGE: "'true'",
+    VITE_BROWSER_GENERATION_DIAGNOSTICS: "'false'",
+  });
   assert.doesNotMatch(build, /id-token|attestations:|secrets|\n\s+cache:|\$\{\{ inputs\.|self-hosted/);
   const uploadPaths = build.split('          path: |\n')[1].split('          include-hidden-files:')[0];
   assert.deepEqual(uploadPaths.trim().split('\n').map((line) => line.trim()), ['.local/release/decision-brief-engine-mock.tar.gz', '.local/release/SHA256SUMS']);

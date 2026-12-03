@@ -22,7 +22,9 @@ jobs:
     env:
       CI: true
       VITE_GENERATION_MODE: mock
-      VITE_ENABLE_WEBGPU_INFERENCE: 'false'
+      VITE_ENABLE_WEBGPU_INFERENCE: 'true'
+      VITE_WEBGPU_MODEL_ID: Qwen3.5-4B-q4f16_1-MLC
+      VITE_WEBGPU_SPLIT_STAGE: 'true'
       VITE_BROWSER_GENERATION_DIAGNOSTICS: 'false'
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
@@ -49,7 +51,7 @@ jobs:
         run: npm ci
       - name: Strict Mock quality gate
         run: npm run --silent eval:pipeline -- --mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality
-      - name: Test, typecheck, and compile Mock bundle
+      - name: Test, typecheck, and compile Mock-default bundle with opt-in WebGPU
         run: npm run check
       - name: Package and inspect compiled output
         id: package

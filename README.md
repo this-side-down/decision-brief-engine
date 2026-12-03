@@ -54,7 +54,9 @@ These optional developer tools require Chainguard access and available allowance
 
 Maintainers use private GitLab for primary development and release validation. This GitHub repository retains the public source history, issues, releases, and reviewed updates. The public demo is hosted on Vercel.
 
-Production serves the unchanged static files from the [published v0.4.0 GitHub-signed Mock bundle](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0). Releases require successful GitLab main CI, reviewed public-source alignment and verification of the staged files. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
+Production is temporarily restored to the retained v0.3.3 deployment with opt-in **Live in browser**. The [published v0.4.0 signed Mock-only bundle](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) remains unchanged; its build disabled WebGPU and hid the selector. The corrected fixed recipe preserves Mock as the default and the existing opt-in model/settings. A future corrected signed release still requires review, a new version and fresh build/provenance verification.
+
+Releases require successful GitLab main CI, reviewed public-source alignment and verification of staged bytes and features. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
 
 See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
 
