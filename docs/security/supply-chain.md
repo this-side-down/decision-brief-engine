@@ -1,6 +1,6 @@
 # Release bundle provenance
 
-DBE has a GitHub-only build and signing path for `decision-brief-engine-mock.tar.gz`, a separately downloadable compiled Mock web bundle. A real signed checkpoint has passed cryptographic verification and rejection checks. The [SLSA 1.2 Build assessment](slsa-build-assessment.md) records the assessed L3 build controls, evidence and platform assumptions. This is a self-assessment, not third-party certification. The [published v0.4.0 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) records the final signed source, archive digest and published-asset verification.
+DBE has a GitHub-only build and signing path for `decision-brief-engine-mock.tar.gz`, a separately downloadable compiled web bundle. The [published v0.4.1 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1) records the corrected Mock-default/WebGPU-opt-in profile, signed source, archive digest and independently verified downloaded assets. The legacy `mock` asset basename is retained for compatibility. The [SLSA 1.2 Build assessment](slsa-build-assessment.md) records the assessed L3 build controls, evidence and platform assumptions. This is a self-assessment, not third-party certification.
 
 The archive contains allowlisted static files under `dist/`, plus the project `LICENSE` packaged as `dist/LICENSE.txt`. The notice preserves the committed LF bytes: only checkout CRLF sequences are converted to LF, with every other byte unchanged. The checker requires that notice and compares its bytes with the same canonicalized `LICENSE` from the reviewed source checkout; it never normalizes the archive itself. `SHA256SUMS` hashes the actual compressed archive. Application source files, node_modules, source maps, model weights and local configuration are excluded. This is a static web bundle, not an npm package or container. GitLab validation, unsigned delivery adaptation/configuration and Vercel hosting are outside the assessment. Chainguard Checks, Workspaces and Wolfi compatibility provide separate advisory evidence, not provenance for these bytes.
 
@@ -11,13 +11,28 @@ The archive contains allowlisted static files under `dist/`, plus the project `L
 - [Reusable release build](../../.github/workflows/release-build.yml) has no caller inputs or secrets. It checks out `github.sha`, uses Node 22.23.5, and runs `npm ci`, the fixed strict Mock evaluator, `npm run check` and release-tool tests. The corrected fixed profile keeps Mock as the default, enables opt-in WebGPU with `Qwen3.5-4B-q4f16_1-MLC` and split-stage generation, and disables browser diagnostics. Each job uses a fresh GitHub-hosted Ubuntu runner. Dependency/build caches and persisted checkout credentials are disabled.
 - [Trusted release provenance](../../.github/workflows/release-provenance.yml) independently gates the main-only manual route and invokes the build internally. A separate signing job downloads only the current run's internally returned artifact ID, recomputes the archive digest and signs a fixed subject path. It executes no repository, dependency or artifact code. Only that job receives `id-token: write` and `attestations: write`. A fresh read-only verification job checks the same bytes against the GitHub OIDC issuer, repository, builder workflow, builder commit, source commit/ref and hosted-runner constraints.
 
-This corrected profile applies to future builds; no corrected signed release has been published. The existing v0.4.0 archive was built with WebGPU disabled and remains immutable. A future corrected release requires reviewed new version/source, fresh signing and verification of its exact published assets; neither an old signature nor changed bytes under the old release can substitute.
+The corrected profile is included in v0.4.1. Its fresh signed archive, checksum and downloaded Sigstore bundle passed published-asset verification against the exact release source. The existing v0.4.0 archive was built with WebGPU disabled and remains immutable. Each later release requires fresh reviewed source, signing and verification; neither an older signature nor replacement bytes under an existing release can substitute.
 
 The archive SHA-256 and Actions artifact ID are separate identities. The Actions upload digest describes its transport archive, not the release archive. Upload paths name exactly the archive and checksum under ignored `.local/release/`.
 
 Same-repository reusable workflow references resolve at the caller's commit, so the manual entry, provenance wrapper, build and source share `github.sha`. Consumers must review and pin that exact commit. The expected signer is `this-side-down/decision-brief-engine/.github/workflows/release-provenance.yml`, not the caller workflow. There are no caller-controlled source, command, predicate, profile or artifact inputs; `mode` only selects validation or signing of the fixed recipe.
 
 `actions/attest` publishes provenance to GitHub and, for this public repository, Sigstore's public transparency service. **It has no dry-run mode.** `push-to-registry: false` prevents registry upload, not attestation publication. A maintainer must explicitly approve signing; unsigned validation never invokes it.
+
+## Published v0.4.1 evidence
+
+The [v0.4.1 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1) was published on 2026-12-03 with these identities:
+
+| Evidence | Identity |
+| --- | --- |
+| Source and signer commit | [`2e2092f4e63cda34d4fc9669b993fb5f17f1eb2d`](https://github.com/this-side-down/decision-brief-engine/commit/2e2092f4e63cda34d4fc9669b993fb5f17f1eb2d) |
+| Build, signing and verification | [Run 47066366920](https://github.com/this-side-down/decision-brief-engine/actions/runs/47066366920) |
+| Public provenance | [Attestation 75665230](https://github.com/this-side-down/decision-brief-engine/attestations/75665230) |
+| Compressed archive SHA-256 | `989aa306987fc9f1ed264a42bcb1509436bed7b34b83364fea9f4ecbe8386b4e` |
+
+The archive contains seven static files, including the project MIT notice. The archive, `SHA256SUMS` and `decision-brief-engine-mock.sigstore.jsonl` were downloaded anonymously after publication and verified again. Native verification checked the exact source, signer, issuer, workflow and hosted-runner constraints; changed bytes, a wrong source commit and a wrong source ref were rejected. The compiled profile keeps Mock as the default, enables the existing opt-in WebGPU model and split-stage setting, and disables browser diagnostics. Downloaded model weights remain outside the archive. Release distribution verification does not by itself establish production deployment or feature correctness.
+
+On 2026-12-05, the current lockfile's npm audit reported no known advisories, and no open Dependabot alerts were observed. An offline Semgrep scan completed with three warnings triaged as constant test-fixture false positives; selected secret-pattern checks reported no matches. These are bounded, point-in-time observations, not a guarantee that the repository or its upstream components are vulnerability-free. Hosted CodeQL and repository-history secret scanning were not performed.
 
 ## Validated signed checkpoint
 
@@ -51,10 +66,10 @@ The bounded ustar/gzip packager normalizes metadata: identical `dist/` and canon
 
 ## Download and verify a release bundle
 
-After a release has published its verified assets, obtain its archive, checksum and attestation bundle from that release. Read the release notes for the **full source commit and signing run**; do not substitute the latest main commit or a locally rebuilt archive. For v0.4.0:
+After a release has published its verified assets, obtain its archive, checksum and attestation bundle from that release. Read the release notes for the **full source commit and signing run**; do not substitute the latest main commit or a locally rebuilt archive. For v0.4.1:
 
 ```sh
-gh release download v0.4.0 --repo this-side-down/decision-brief-engine \
+gh release download v0.4.1 --repo this-side-down/decision-brief-engine \
   --pattern decision-brief-engine-mock.tar.gz --pattern SHA256SUMS \
   --pattern decision-brief-engine-mock.sigstore.jsonl --dir .local/release
 node scripts/release/bundle.mjs check
@@ -80,11 +95,15 @@ To verify against the downloaded attestation instead of looking it up, add `--bu
 
 For each new version, human merge of the version metadata and successful CI on the actual final `main` revision come first. A maintainer then approves a fresh `attest` run, downloads its exact archive/checksum, inspects the inventory including project license presence/integrity, and verifies the identity/source policy. The old six-file checkpoint predates the license-notice packaging fix and cannot substitute for this release. Save the attestation with `gh attestation download <archive-path> --repo this-side-down/decision-brief-engine`; it writes a digest-named JSONL file in the current directory (with a dash instead of a colon on Windows). Preserve its bytes under the release asset name `decision-brief-engine-mock.sigstore.jsonl`.
 
-Publish those same three files and record the full source commit, run URL, archive SHA-256 and assessment link in the release notes. Download the published assets and repeat checksum/inventory and constrained bundle verification. A source-code ZIP, older checkpoint or rebuilt archive cannot substitute. The v0.4.0 release records this completed distribution gate; the signing workflows do not publish a release automatically.
+Publish those same three files and record the full source commit, run URL, archive SHA-256 and assessment link in the release notes. Download the published assets and repeat checksum/inventory and constrained bundle verification. A source-code ZIP, older checkpoint or rebuilt archive cannot substitute. The v0.4.1 release records this completed distribution gate for the corrected profile; the v0.4.0 evidence remains historical. The signing workflows do not publish a release automatically.
 
 ## Verified production delivery
 
-Production has since been restored to the retained v0.3.3 deployment because the v0.4.0 Mock-only archive hid the WebGPU selector. Mock remains the default and the existing browser inference opt-in is available again. The following signed-byte observations describe the earlier deployment, not the current production payload; selector availability alone does not establish successful inference.
+On 2026-12-05, production was promoted to the unchanged static files from the published v0.4.1 archive identified above. Fresh native GitLab main validation, public-source alignment and comparison with the signed release inputs preceded staging. Protected staged responses and subsequent anonymous checks of both public domains matched the original archive's decoded-body sizes and SHA-256 values for `/` plus all seven static paths, including `/index.html`, with expected MIME types and no redirects. A maintainer approved promotion of that same staged Production deployment without rebuilding. Deployment Protection and the manual domain-assignment hold remain enabled, and the previous working deployment is retained for rollback.
+
+Browser checks on the public custom domain covered the v0.4.1 label, Mock Capture/Brief/Trace, visible WebGPU opt-in, download disclosure, cancellation back to Mock, and mobile, desktop and short-window layouts. One short synthetic input completed real WebGPU Capture/Brief/Trace using the existing model on its first attempt, with no console errors. Passing schema and semantic-quality guards does not establish factual accuracy or general model quality; experimental output still requires human review. Clipboard contents and completed file downloads remain unverified. [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) records these observations separately from archive build provenance. They do not extend the archive's Build L3 self-assessment to GitLab validation, the unsigned adapter/configuration or Vercel hosting.
+
+The following v0.4.0 observations are retained historical evidence. That earlier Mock-only delivery was rolled back because it hid the WebGPU selector; byte identity and Mock smoke checks did not establish feature parity.
 
 On 2026-12-02, production was promoted to the unchanged static files from the published v0.4.0 archive, SHA-256 `9c746d50080e9758da0f4912211019dd5d1f207aa4994b73c449bc4f37f6a6f8`. Its signed source is `c69b853c23f968212e79804e613200b399f80d12`; the [signing run](https://github.com/this-side-down/decision-brief-engine/actions/runs/46824059454) and [public attestation](https://github.com/this-side-down/decision-brief-engine/attestations/75043986) identify the GitHub build. Successful native GitLab main CI, alignment with actual public main and compatibility of application/build inputs with the signed source were separate release gates. GitLab's separately compiled validation artifact was not the deployed artifact.
 

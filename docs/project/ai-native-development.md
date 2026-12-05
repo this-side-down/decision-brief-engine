@@ -31,7 +31,7 @@ Maintainers can run [Wolfi compatibility](../../.github/workflows/wolfi-check.ym
 
 DBE is hosted on Vercel. Maintainers use a private GitLab repository as the primary development and release source; this GitHub repository retains public source history, issues, releases, and reviewed updates. Public contributions continue through GitHub issues and pull requests. Maintainers reconcile accepted changes into the primary delivery repository before release.
 
-Production is temporarily restored to the retained v0.3.3 deployment after the signed Mock-only v0.4.0 archive hid browser inference. The corrected fixed recipe preserves Mock default, opt-in `Qwen3.5-4B-q4f16_1-MLC` and split-stage generation; a corrected signed release has not yet been published.
+Production serves the original static files from the corrected [v0.4.1 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1). Its fixed profile preserves Mock default, opt-in `Qwen3.5-4B-q4f16_1-MLC` and split-stage generation. The verified staged Production deployment was promoted without rebuilding after fresh CI, source alignment, byte verification and browser checks. The [delivery record](../security/supply-chain.md#verified-production-delivery) records the evidence and any unobserved behavior separately from the archive's build provenance.
 
 The release gate is a maintainer-controlled procedure:
 

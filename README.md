@@ -12,7 +12,7 @@ The **Capture Layer** records decisions, risks, constraints, and unresolved ques
 
 The hosted demo runs in Mock mode by default for reliability. Local Ollama with `qwen3:4b` remains the supported real-generation path for long inputs. Experimental browser inference can be enabled explicitly for short-to-medium notes using WebGPU and WebLLM with `Qwen3.5-4B-q4f16_1-MLC`.
 
-v0.4.1 corrects the fixed release profile: Mock remains the default, with the existing opt-in WebGPU model and split-stage settings preserved. Production remains temporarily on the retained v0.3.3 deployment, and the published v0.4.0 Mock-only assets remain unchanged.
+[v0.4.1](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1) restores the existing WebGPU opt-in in the fixed release profile, with Mock as the default. The public demo now serves the verified signed static bundle; the earlier v0.4.0 Mock-only assets remain unchanged.
 
 v0.4.0 added a downloadable compiled Mock bundle with GitHub build provenance and verification tools. Every published bundle requires verification against its recorded source and builder commit; see the [supply-chain guide](docs/security/supply-chain.md) and [scoped SLSA assessment](docs/security/slsa-build-assessment.md) for release evidence and trust assumptions.
 
@@ -56,7 +56,7 @@ These optional developer tools require Chainguard access and available allowance
 
 Maintainers use private GitLab for primary development and release validation. This GitHub repository retains the public source history, issues, releases, and reviewed updates. The public demo is hosted on Vercel.
 
-Production is temporarily restored to the retained v0.3.3 deployment with opt-in **Live in browser**. The [published v0.4.0 signed Mock-only bundle](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.0) remains unchanged; its build disabled WebGPU and hid the selector. The corrected fixed recipe preserves Mock as the default and the existing opt-in model/settings. A future corrected signed release still requires review, a new version and fresh build/provenance verification.
+Production serves the original static files from the [v0.4.1 signed release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1), promoted from the verified staged deployment without rebuilding. Mock remains the default, with explicit **Live in browser** opt-in. The previous working deployment is retained for rollback; the [delivery record](docs/security/supply-chain.md#verified-production-delivery) records verification and its limits. Browser inference remains experimental and requires human review.
 
 Releases require successful GitLab main CI, reviewed public-source alignment and verification of staged bytes and features. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
 
