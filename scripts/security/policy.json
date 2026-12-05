@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "node": "22.23.5",
+  "npm": "10.9.9",
+  "semgrep": {
+    "version": "1.187.0",
+    "image": "semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062"
+  },
+  "rules": {
+    "revision": "8eb1ac1eaf0926a8b0434a68552f74edcda40db4",
+    "url": "https://codeload.github.com/semgrep/semgrep-rules/tar.gz/8eb1ac1eaf0926a8b0434a68552f74edcda40db4",
+    "sha256": "8ed3ded7ad8380329d56ac54885f25654b08bf70db3027523c14d8dc7fcfd8c2",
+    "bytes": 1216181,
+    "license": "https://semgrep.dev/legal/rules-license/",
+    "files": [
+      {
+        "path": "generic/secrets/security/detected-amazon-mws-auth-token.yaml",
+        "sha256": "56a340746d63ded93d438edab368dd5877be7f0237fadd9541102c4f74d0c985",
+        "id": "detected-amazon-mws-auth-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-artifactory-password.yaml",
+        "sha256": "444a32362c34dac19b465ad735a7c3170251b4e1b7f7aeeb63ac935f16b9289c",
+        "id": "detected-artifactory-password"
+      },
+      {
+        "path": "generic/secrets/security/detected-artifactory-token.yaml",
+        "sha256": "a33ccb7d0c5bf90107666c189b3475d381e5ba43f48b446d9bcbabbde5c890e2",
+        "id": "detected-artifactory-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-aws-access-key-id-value.yaml",
+        "sha256": "9a262ef0b568a6b3e8c6156c0e6b1054ddd57ac0abea71bf9cff8d8c09a5e2f4",
+        "id": "detected-aws-access-key-id-value"
+      },
+      {
+        "path": "generic/secrets/security/detected-aws-appsync-graphql-key.yaml",
+        "sha256": "855a5f4a558d5a1252fd10853fc6d9a420f05c881a9c2383ddbd34db0c9083bf",
+        "id": "detected-aws-appsync-graphql-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-aws-secret-access-key.yaml",
+        "sha256": "df81ed5cfd91a507210b5fbf7de7c0a51cfc346e316d844a4343ca85fadb1565",
+        "id": "detected-aws-secret-access-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-aws-session-token.yaml",
+        "sha256": "54953f5edc16892d95e370efe665926870e4a9feac76a3e1620cf15c85a94a6b",
+        "id": "detected-aws-session-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-bcrypt-hash.yaml",
+        "sha256": "1821c74a756ead47963979ca642b58a87838e91ffaa317578ceeeb65ce083c94",
+        "id": "detected-bcrypt-hash"
+      },
+      {
+        "path": "generic/secrets/security/detected-codeclimate.yaml",
+        "sha256": "3043c4365cc3fbc58275cdbe67cedfac4d04c721442932e7c1b097509df9f4ca",
+        "id": "detected-codeclimate"
+      },
+      {
+        "path": "generic/secrets/security/detected-etc-shadow.yaml",
+        "sha256": "7971d3d27737b71072f67e331d8b6609706cf070a1facb507d1d4862b14d5f2c",
+        "id": "detected-etc-shadow"
+      },
+      {
+        "path": "generic/secrets/security/detected-facebook-access-token.yaml",
+        "sha256": "0a10bc67765362c4ea2c3fab3722b1e3e5eb3a5119509ac87ba1b897b4e426e7",
+        "id": "detected-facebook-access-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-facebook-oauth.yaml",
+        "sha256": "8ea274424fdf8207d8e5b8cd2e76de2d5fe7d083e880bf0d539eeb9ec6b660c4",
+        "id": "detected-facebook-oauth"
+      },
+      {
+        "path": "generic/secrets/security/detected-google-gcm-service-account.yaml",
+        "sha256": "a4a12e06a5a5427912ea84882d772862d92cf1c819b31f89a7e5a5f6422ca60e",
+        "id": "detected-google-gcm-service-account"
+      },
+      {
+        "path": "generic/secrets/security/detected-google-oauth-access-token.yaml",
+        "sha256": "5480fa3a56bd05aa3e253ee95a371949ddd2918486015901db6f35ea65043d44",
+        "id": "detected-google-oauth-access-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-heroku-api-key.yaml",
+        "sha256": "72190178d3cd925848fab02088a79397839727cee8e03b53f18bfeee08e1b473",
+        "id": "detected-heroku-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-hockeyapp.yaml",
+        "sha256": "08c7daad9df4880a62a76d4ae4910a2966fa0f96b7ec7a4f7d9484858d7f2984",
+        "id": "detected-hockeyapp"
+      },
+      {
+        "path": "generic/secrets/security/detected-mailchimp-api-key.yaml",
+        "sha256": "9aab3f2376c024b45a4291457351e98d09140c3eac4dae55606cbd53761cf404",
+        "id": "detected-mailchimp-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-mailgun-api-key.yaml",
+        "sha256": "bb3d6a1540ab9234ab5b17dd9e474c583e5ef179391fb7ccdda319382485ad2c",
+        "id": "detected-mailgun-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-npm-registry-auth-token.yaml",
+        "sha256": "aaeb51128c4f2562f2964d635bf458cc744bc4c323e3728086ede63db742f1cd",
+        "id": "detected-npm-registry-auth-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-onfido-live-api-token.yaml",
+        "sha256": "34b896758fec8f010f1be0fa153d62a5f893e3b5eb3c912517eea78eb98c4761",
+        "id": "detected-onfido-live-api-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-outlook-team.yaml",
+        "sha256": "914fc09acc545aae40e2be825304cb4652c819f30ee6ec92144bb900bfb8e8be",
+        "id": "detected-outlook-team"
+      },
+      {
+        "path": "generic/secrets/security/detected-paypal-braintree-access-token.yaml",
+        "sha256": "83719df88e12e9d1dc7be5aac9246f427c6d8483ac7ba20734d6ea0a2035d74c",
+        "id": "detected-paypal-braintree-access-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-pgp-private-key-block.yaml",
+        "sha256": "5ac78105860b834733331fb75d52400c73306ad8b52c8684fb97e5fdd7346c2f",
+        "id": "detected-pgp-private-key-block"
+      },
+      {
+        "path": "generic/secrets/security/detected-picatic-api-key.yaml",
+        "sha256": "7c103cfb972e8b2257def4a185fcc3378ae758d45ebf38398cbfcc75f7127d11",
+        "id": "detected-picatic-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-private-key.yaml",
+        "sha256": "2a383aee580eea3d200345007789c836daf1a48ff2676748d79a369bfc1e5c21",
+        "id": "detected-private-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-sauce-token.yaml",
+        "sha256": "8d0d6466122cf879aeba96eee2979cb137f596b836708656dddd9831a0945164",
+        "id": "detected-sauce-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-slack-token.yaml",
+        "sha256": "bc1ca0a2e934d1f362630e7d621900f0178360a798e263e53ab71287104e4485",
+        "id": "detected-slack-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-slack-webhook.yaml",
+        "sha256": "1e94be1f4762a24e44810ce85dcaad12f2c160581531f5deba73f31ca5aa90d8",
+        "id": "detected-slack-webhook"
+      },
+      {
+        "path": "generic/secrets/security/detected-sonarqube-docs-api-key.yaml",
+        "sha256": "4d91f82dbe173edd2ee6ffacb9cfdb615b1f645da2ebaf1e2e8edc12108ec4f6",
+        "id": "detected-sonarqube-docs-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-square-access-token.yaml",
+        "sha256": "30ad352ccb791f9fb04f1fa7325256c6e285d8bd11b71f861f15d966e7826e94",
+        "id": "detected-square-access-token"
+      },
+      {
+        "path": "generic/secrets/security/detected-square-oauth-secret.yaml",
+        "sha256": "229055c018e59b2ca862920658260323167fafe336f3958b6f21f4a665c964f7",
+        "id": "detected-square-oauth-secret"
+      },
+      {
+        "path": "generic/secrets/security/detected-ssh-password.yaml",
+        "sha256": "6c38bc42d98e26a5da47afeb55f8fdbe4e5a76ddd440ca2094c8d6b5ff109128",
+        "id": "detected-ssh-password"
+      },
+      {
+        "path": "generic/secrets/security/detected-stripe-api-key.yaml",
+        "sha256": "8121963d60eb0bc6eb5a8602d844545c80a1a02106be80622e9fb4380a2ea35a",
+        "id": "detected-stripe-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-stripe-restricted-api-key.yaml",
+        "sha256": "31e351a997b30941bf9f8ac12241e51d15ca5b63e5d2d0d84e4a6e74712dcc7f",
+        "id": "detected-stripe-restricted-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-telegram-bot-api-key.yaml",
+        "sha256": "4745f520f844733704e4f3ea7c63a48940ba04d8c475abe9a0e6a47f7bcb05f0",
+        "id": "detected-telegram-bot-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-twilio-api-key.yaml",
+        "sha256": "b8d9967078d52c1d46b204204f5f6d2b882d2e7471876c4dd032c564af3349e7",
+        "id": "detected-twilio-api-key"
+      },
+      {
+        "path": "generic/secrets/security/detected-username-and-password-in-uri.yaml",
+        "sha256": "a39de53be3e1e3c9c9909b693962e09c1b4b5aa208823385d85dc67462c2859a",
+        "id": "detected-username-and-password-in-uri"
+      },
+      {
+        "path": "javascript/express/security/audit/express-session-hardcoded-secret.yaml",
+        "sha256": "7d9bb3877803e9becb87adebfeb703a251d3ef9e4175edcb1538821660c36289",
+        "id": "express-session-hardcoded-secret"
+      },
+      {
+        "path": "javascript/express/security/audit/possible-user-input-redirect.yaml",
+        "sha256": "aae4e7ccc3c8952cfcef32308948b030cfb8788096318d21456e69e66d7f04e9",
+        "id": "unknown-value-in-redirect"
+      },
+      {
+        "path": "javascript/express/security/express-jwt-hardcoded-secret.yaml",
+        "sha256": "873fb9a36319838d0d70cb6bc01279814b1c2e3e28dd3cd8e21c1ee9f0ae25ff",
+        "id": "express-jwt-hardcoded-secret"
+      },
+      {
+        "path": "javascript/grpc/security/grpc-nodejs-insecure-connection.yaml",
+        "sha256": "dea1767cf8e6179b159fe1b3ac3d3eb0abe23072c4bf6a79edfd71db658f4528",
+        "id": "grpc-nodejs-insecure-connection"
+      },
+      {
+        "path": "javascript/jose/security/jwt-hardcode.yaml",
+        "sha256": "7e31bdbca8407e577e9917f0c48dbb845a1873d42c7eb0b26f54903ef3fefaa4",
+        "id": "hardcoded-jwt-secret"
+      },
+      {
+        "path": "javascript/jose/security/jwt-none-alg.yaml",
+        "sha256": "01506ef4f6a16636863369425d853bf751bea29791a15e2037fa25cc098d2a30",
+        "id": "jwt-none-alg"
+      },
+      {
+        "path": "javascript/jsonwebtoken/security/jwt-hardcode.yaml",
+        "sha256": "987a43509b40e20dbd032f11c0adf04b21a163b5684e41e1bb48ad41bfe11e4d",
+        "id": "hardcoded-jwt-secret"
+      },
+      {
+        "path": "javascript/jsonwebtoken/security/jwt-none-alg.yaml",
+        "sha256": "61cd42e96ebbb3b88e8dec1fc5096378467a8a15636104c2385348776c80d3f4",
+        "id": "jwt-none-alg"
+      },
+      {
+        "path": "javascript/lang/security/audit/unknown-value-with-script-tag.yaml",
+        "sha256": "c22e6be10888c9c457ddfb8d75dd70e812d0c9667e9b3bd910e3f3bc504d8892",
+        "id": "unknown-value-with-script-tag"
+      },
+      {
+        "path": "javascript/lang/security/detect-buffer-noassert.yaml",
+        "sha256": "e6566d2c7138b038e1c3167f3e9ff98550cf81a2d70caa94a5362a55294077f6",
+        "id": "detect-buffer-noassert"
+      },
+      {
+        "path": "javascript/lang/security/detect-child-process.yaml",
+        "sha256": "baee696b05b3c38fa5a82435ae458026ec81ce9a6e6a73116d68dc963496296c",
+        "id": "detect-child-process"
+      },
+      {
+        "path": "javascript/lang/security/detect-disable-mustache-escape.yaml",
+        "sha256": "8d6d81249121230be2d11fd7a2cce2ce23837520f8e0fc1df45868ec159edb09",
+        "id": "detect-disable-mustache-escape"
+      },
+      {
+        "path": "javascript/lang/security/detect-eval-with-expression.yaml",
+        "sha256": "3b8fe2524b094c72c34aaa6d21b0408ffdac2471a335125cf726993253777951",
+        "id": "detect-eval-with-expression"
+      },
+      {
+        "path": "javascript/lang/security/detect-no-csrf-before-method-override.yaml",
+        "sha256": "d361537a89c773a4940f107a2e787c6309d121e965a88f471b55d0db15ccb859",
+        "id": "detect-no-csrf-before-method-override"
+      },
+      {
+        "path": "javascript/lang/security/detect-pseudoRandomBytes.yaml",
+        "sha256": "d3c2b2168e6b1efdfc305a783387634e3ead8e0db6d4bdd3417381e177da4058",
+        "id": "detect-pseudoRandomBytes"
+      },
+      {
+        "path": "javascript/lang/security/spawn-git-clone.yaml",
+        "sha256": "d87fdf812e1a61f137bde701d75415525ea66c45c593374a6f9ec2081609539f",
+        "id": "spawn-git-clone"
+      },
+      {
+        "path": "javascript/node-expat/security/audit/expat-xxe.yaml",
+        "sha256": "92751f4813a7563c6d0c1768034564483e8baf09689d687d54e4658fc56c38ca",
+        "id": "expat-xxe"
+      },
+      {
+        "path": "javascript/passport-jwt/security/passport-hardcode.yaml",
+        "sha256": "cf0b2b419496884a87bfd9d0bc212e179f7cafb42c4ecd509ab6633af80647ed",
+        "id": "hardcoded-passport-secret"
+      },
+      {
+        "path": "javascript/sax/security/audit/sax-xxe.yaml",
+        "sha256": "b9afe39dadea5e31365572fa527ee4c4867d40d387fbf2c8c858b7cd8171c7b8",
+        "id": "sax-xxe"
+      },
+      {
+        "path": "javascript/xml2json/security/audit/xml2json-xxe.yaml",
+        "sha256": "b8810863b7f5d9dc98bcdf13616edf6030e1a84330ba6698235b245423e4d362",
+        "id": "xml2json-xxe"
+      },
+      {
+        "path": "typescript/react/security/audit/react-dangerouslysetinnerhtml.yaml",
+        "sha256": "794094512be7f7dcaa49a4b1edf621dbdf1f984b4f29ab09a23538c0e59c2136",
+        "id": "react-dangerouslysetinnerhtml"
+      },
+      {
+        "path": "typescript/react/security/react-insecure-request.yaml",
+        "sha256": "4869905cc60559b8ca0ed0ac62c5abe9a26b2ee0e3bbdc0d1baf47271ee70376",
+        "id": "react-insecure-request"
+      },
+      {
+        "path": "typescript/react/security/react-markdown-insecure-html.yaml",
+        "sha256": "e464c0f72c8a89ae325524b738c7c2024be1258e7a060a6365b487a0aa284434",
+        "id": "react-markdown-insecure-html"
+      }
+    ]
+  },
+  "exceptions": [
+    {
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "path": "scripts/release/bundle.test-node.mjs",
+      "blob": "28c7261e0727fe8538532eb41b7bc3e58e2d99d0",
+      "start": {
+        "line": 16,
+        "col": 22
+      },
+      "end": {
+        "line": 16,
+        "col": 26
+      },
+      "expires": "2027-03-05",
+      "reason": "Reviewed constant local HTML fixture; the matched variable controls a temporary file path, not HTML content."
+    },
+    {
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "path": "scripts/release/prepare-vercel-output.test-node.mjs",
+      "blob": "466860f234b2da8bfaa31880a50ac473967da226",
+      "start": {
+        "line": 48,
+        "col": 22
+      },
+      "end": {
+        "line": 48,
+        "col": 26
+      },
+      "expires": "2027-03-05",
+      "reason": "Reviewed constant local HTML fixture; the matched variable controls a temporary file path, not HTML content."
+    },
+    {
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "path": "scripts/release/verify-deployment.test-node.mjs",
+      "blob": "5565a18d16f6734b70ea67186c15ee4d4533ee83",
+      "start": {
+        "line": 25,
+        "col": 22
+      },
+      "end": {
+        "line": 25,
+        "col": 26
+      },
+      "expires": "2027-03-05",
+      "reason": "Reviewed constant local HTML fixture; the matched variable controls a temporary file path, not HTML content."
+    }
+  ]
+}
