@@ -127,8 +127,14 @@ export function executor(output) {
   mkdirSync(join(output, 'process-home'), { mode: 0o700 });
   mkdirSync(join(output, 'process-home', 'docker-config'), { mode: 0o700 });
   return (command, args, { cwd = root, timeout = 120_000, accept = [0], env = {} } = {}) => {
-    // Host Git configuration is needed for normal checkout/EOL semantics; these commands cannot use a remote.
-    if (command === 'git') ensure(['status', 'rev-parse', 'ls-tree', 'archive'].includes(args[0]));
+    // Status uses normal host EOL semantics; archive alone forces committed LF bytes.
+    if (command === 'git') {
+      const canonicalArchive = ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive'];
+      const canonical = canonicalArchive.every((part, index) => args[index] === part);
+      const local = canonical ? args.slice(4) : args;
+      ensure(['status', 'rev-parse', 'ls-tree', 'archive'].includes(local[0])
+        && !local.some((arg) => arg === '-c' || /^--(?:remote|exec)(?:=|$)/.test(arg)));
+    }
     const result = spawnSync(command, args, { cwd, timeout, maxBuffer: 32 * 1024 * 1024, env: { ...childEnvironment(command, output), ...env }, windowsHide: true });
     const name = String(++sequence).padStart(2, '0');
     writeFileSync(join(output, `${name}.stdout.private`), result.stdout ?? '', { mode: 0o600 });
@@ -167,7 +173,7 @@ function snapshot(run, output) {
   }
   ensure(Object.keys(blobs).length > 0 && Object.keys(blobs).length <= 4096);
   const archive = join(output, 'source.tar');
-  run('git', ['archive', '--format=tar', `--output=${archive}`, sourceCommit]);
+  run('git', ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar', `--output=${archive}`, sourceCommit]);
   ensure(statSync(archive).size <= 64 * 1024 * 1024);
   const directory = join(output, 'source');
   mkdirSync(directory, { mode: 0o700 });

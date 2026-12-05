@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -156,7 +157,38 @@ test('actual failing and timed-out subprocesses retain canaries privately, witho
     assert.equal(readFileSync(join(output, '02.stdout.private'), 'utf8'), canary);
     assert.ok(!JSON.stringify(publicSummary({ phase: 'source' })).includes(canary));
     assert.throws(() => run('git', ['fetch', canary]), /Security check did not complete/);
+    assert.throws(() => run('git', ['-c', `credential.helper=${canary}`, 'status']), /Security check did not complete/);
+    assert.throws(() => run('git', ['archive', `--remote=${canary}`]), /Security check did not complete/);
   } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+test('canonical archive preserves committed blob bytes even when the host checkout uses autocrlf', () => {
+  const parent = mkdtempSync(join(tmpdir(), 'dbe-security-archive-'));
+  assert.equal(dirname(parent), resolve(tmpdir()));
+  try {
+    const repository = join(parent, 'repo'); mkdirSync(repository);
+    const emptyConfig = join(parent, 'git-empty.conf'); writeFileSync(emptyConfig, '');
+    const git = (args) => {
+      const result = spawnSync('git', args, { cwd: repository, windowsHide: true, env: { ...process.env, GIT_CONFIG_GLOBAL: emptyConfig, GIT_CONFIG_NOSYSTEM: '1' } });
+      assert.equal(result.status, 0, 'Temporary Git fixture operation must complete');
+      return result.stdout;
+    };
+    git(['init', '--initial-branch=main']);
+    git(['config', 'core.autocrlf', 'true']);
+    git(['config', 'core.safecrlf', 'false']);
+    writeFileSync(join(repository, 'fixture.js'), 'export const answer = 42;\n');
+    git(['add', '--', 'fixture.js']);
+    git(['-c', 'user.name=Security check fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'fixture']);
+    const committed = git(['show', 'HEAD:fixture.js']);
+    const expectedBlob = git(['rev-parse', 'HEAD:fixture.js']).toString('utf8').trim();
+    const output = join(parent, 'private-output'); mkdirSync(output, { mode: 0o700 });
+    const archive = join(output, 'source.tar');
+    executor(output)('git', ['-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar', `--output=${archive}`, 'HEAD'], { cwd: repository });
+    const extracted = spawnSync('tar', ['-xOf', archive, 'fixture.js'], { windowsHide: true });
+    assert.equal(extracted.status, 0);
+    assert.deepEqual(extracted.stdout, committed);
+    assert.equal(createHash('sha1').update(Buffer.concat([Buffer.from(`blob ${extracted.stdout.length}\0`), extracted.stdout])).digest('hex'), expectedBlob);
+  } finally { rmSync(parent, { recursive: true, force: true }); }
 });
 
 test('tool errors take precedence over findings and incomplete work is never a pass', () => {
