@@ -26,14 +26,14 @@ Pre-1.0 versions describe product milestones, not strict mature semver guarantee
 
 Each release should make clear which inference and deployment states exist:
 
-- Mock-default public Vercel demo with explicit opt-in browser inference; production is temporarily restored to the retained v0.3.3 deployment
+- Mock-default public Vercel demo serving the verified v0.4.1 static bundle, with explicit opt-in browser inference
 - local Ollama + `qwen3:4b` inference for development and evaluation (higher-quality local path)
 - experimental opt-in WebGPU inference (`VITE_ENABLE_WEBGPU_INFERENCE=true`), preserving the existing `Qwen3.5-4B-q4f16_1-MLC` model and split-stage setting in the fixed release recipe
 - deferred public hosted inference
 
 Do not describe the public demo as hosted inference. Do not describe local Ollama mode as a general-user default for the public app.
 
-The published v0.4.0 archive is immutable and Mock-only. The corrected Mock-default/WebGPU-opt-in recipe requires a future reviewed version, fresh build/signing and published-asset verification; no corrected signed release exists yet. Test the actual compiled selector, disclosure and cancellation as well as Mock generation before promotion. Model-loading availability does not establish successful inference or quality.
+The [published v0.4.1 release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1) contains the corrected Mock-default/WebGPU-opt-in profile. Its fresh build, signing, statement review and downloaded-asset verification are complete. The earlier v0.4.0 archive remains immutable and Mock-only. Test the actual compiled selector, disclosure and cancellation as well as Mock generation before each promotion. Model-loading availability does not establish successful inference or quality.
 
 ## Milestone mapping
 
@@ -79,9 +79,9 @@ This repository does not use semantic-release automation, release branches, or n
 
 ### Optional compiled bundle provenance
 
-The [GitHub release bundle path](../security/supply-chain.md) provides a separate downloadable Mock web archive. Pull requests and the manual default `validate` route build and inspect unsigned bytes without signing or creating a release. The main-only `attest` route requires explicit maintainer approval because it publishes public attestations. A real signed checkpoint has been validated; the [SLSA 1.2 Build assessment](../security/slsa-build-assessment.md) records its evidence and trust assumptions. This is a self-assessment, not third-party certification.
+The [GitHub release bundle path](../security/supply-chain.md) provides a separately downloadable compiled web archive with Mock as the default and explicit WebGPU opt-in. Pull requests and the manual default `validate` route build and inspect unsigned bytes without signing or creating a release. The main-only `attest` route requires explicit maintainer approval because it publishes public attestations. The published v0.4.1 assets have passed verification; the [SLSA 1.2 Build assessment](../security/slsa-build-assessment.md) records the evidence and trust assumptions. This is a self-assessment, not third-party certification.
 
-For each release, merge its version metadata first and confirm CI on the actual final `main` revision. Run the approved `attest` route at that revision, download and inspect the archive, and verify the exact issuer, repository, signer/source commit, source ref and hosted-runner constraints. Retain the archive, `SHA256SUMS` and a downloaded Sigstore attestation bundle. Attach those same bytes to the release, record their source/run/digest in the release notes, then download the published assets and repeat verification. Do not rebuild release assets locally or reuse an older checkpoint as a new version. Human readiness and merge remain required. Existing production delivery remains independently built and unchanged.
+For each release, merge its version metadata first and confirm CI on the actual final `main` revision. Run the approved `attest` route at that revision, download and inspect the archive, and verify the exact issuer, repository, signer/source commit, source ref and hosted-runner constraints. Retain the archive, `SHA256SUMS` and a downloaded Sigstore attestation bundle. Attach those same bytes to the release, record their source/run/digest in the release notes, then download the published assets and repeat verification. Do not rebuild release assets locally or reuse an older checkpoint as a new version. Human readiness and merge remain required. Production delivery uses the verified published static files, with separate staging, feature, promotion and public-domain verification gates.
 
 ## Release note content
 
