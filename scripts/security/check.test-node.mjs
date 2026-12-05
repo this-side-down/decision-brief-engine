@@ -153,8 +153,12 @@ test('actual failing and timed-out subprocesses retain canaries privately, witho
     assert.throws(() => run(process.execPath, ['-e', program]), /Security check did not complete/);
     assert.equal(readFileSync(join(output, '01.stdout.private'), 'utf8'), canary);
     assert.equal(readFileSync(join(output, '01.stderr.private'), 'utf8'), canary);
+    assert.deepEqual(JSON.parse(readFileSync(join(output, '01.status.private.json'), 'utf8')), { nativeExit: 2, signal: null, timedOut: false, errorCode: null });
     assert.throws(() => run(process.execPath, ['-e', `process.stdout.write(${JSON.stringify(canary)}); setInterval(() => {}, 1000);`], { timeout: 500 }), /Security check did not complete/);
     assert.equal(readFileSync(join(output, '02.stdout.private'), 'utf8'), canary);
+    const timedOut = JSON.parse(readFileSync(join(output, '02.status.private.json'), 'utf8'));
+    assert.equal(timedOut.nativeExit, null); assert.equal(timedOut.timedOut, true); assert.equal(timedOut.errorCode, 'ETIMEDOUT');
+    assert.ok(!JSON.stringify(timedOut).includes(canary));
     assert.ok(!JSON.stringify(publicSummary({ phase: 'source' })).includes(canary));
     assert.throws(() => run('git', ['fetch', canary]), /Security check did not complete/);
     assert.throws(() => run('git', ['-c', `credential.helper=${canary}`, 'status']), /Security check did not complete/);
@@ -218,6 +222,9 @@ test('CLI argument failures emit one fixed JSON summary and no error text or pat
   assert.equal(summary.phase, 'arguments'); assert.equal(summary.exit, 2);
   assert.ok(!result.stdout.includes(canary));
   assert.equal((await main(['--private-output', canary])).exit, 2);
+  const failedSelfTest = await main(['--self-test', `--${canary}`]);
+  assert.equal(failedSelfTest.exit, 2); assert.equal(failedSelfTest.mode, 'self-test');
+  assert.ok(!JSON.stringify(failedSelfTest).includes(canary));
 });
 
 test('controlled-finding harness results do not claim an npm audit or a clean seeded scan', () => {

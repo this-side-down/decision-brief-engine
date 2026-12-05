@@ -46,7 +46,7 @@ To verify the real engine's failure path without changing application code or ev
 node scripts/security/check.mjs --self-test --private-output <different-fresh-private-directory>
 ```
 
-This creates a disposable clean JavaScript fixture, then introduces an `eval` finding. The harness succeeds only after observing native/policy exits `0`/`0`, then `1`/`1`. Its overall exit `0` means the failure-path test passed, not that the seeded source was clean. Unit tests separately exercise malformed reports, engine failures, exception drift and canary-output privacy.
+This creates a disposable clean JavaScript fixture, then introduces a browser-URL source flowing into an `eval` sink. The fixed taint rule must detect that source-to-sink flow. The harness succeeds only after observing native/policy exits `0`/`0`, then `1`/`1`. Its overall exit `0` means the failure-path test passed, not that the seeded source was clean. Unit tests separately exercise malformed reports, engine failures, exception drift and canary-output privacy. Private process-status files retain native exits, signals and timeout status even when a command fails.
 
 ## Coverage and completion boundary
 

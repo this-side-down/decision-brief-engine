@@ -317,7 +317,7 @@
   },
   "exceptions": [
     {
-      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag",
       "path": "scripts/release/bundle.test-node.mjs",
       "blob": "28c7261e0727fe8538532eb41b7bc3e58e2d99d0",
       "start": {
@@ -332,7 +332,7 @@
       "reason": "Reviewed constant local HTML fixture; the matched variable controls a temporary file path, not HTML content."
     },
     {
-      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag",
       "path": "scripts/release/prepare-vercel-output.test-node.mjs",
       "blob": "466860f234b2da8bfaa31880a50ac473967da226",
       "start": {
@@ -347,7 +347,7 @@
       "reason": "Reviewed constant local HTML fixture; the matched variable controls a temporary file path, not HTML content."
     },
     {
-      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+      "rule": "rules.javascript.lang.security.audit.unknown-value-with-script-tag",
       "path": "scripts/release/verify-deployment.test-node.mjs",
       "blob": "5565a18d16f6734b70ea67186c15ee4d4533ee83",
       "start": {

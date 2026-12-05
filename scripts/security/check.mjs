@@ -139,6 +139,13 @@ export function executor(output) {
     const name = String(++sequence).padStart(2, '0');
     writeFileSync(join(output, `${name}.stdout.private`), result.stdout ?? '', { mode: 0o600 });
     writeFileSync(join(output, `${name}.stderr.private`), result.stderr ?? '', { mode: 0o600 });
+    const code = result.error?.code;
+    writeFileSync(join(output, `${name}.status.private.json`), `${JSON.stringify({
+      nativeExit: Number.isInteger(result.status) ? result.status : null,
+      signal: result.signal ?? null,
+      timedOut: code === 'ETIMEDOUT',
+      errorCode: code ? ['ETIMEDOUT', 'ENOENT', 'EACCES', 'EPERM', 'ENOBUFS'].includes(code) ? code : 'PROCESS_ERROR' : null,
+    })}\n`, { mode: 0o600 });
     ensure(!result.error && !result.signal && accept.includes(result.status));
     return { exit: result.status, text: result.stdout.toString('utf8') };
   };
@@ -244,9 +251,9 @@ function audit(run, snapshotDirectory, output) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  let phase = 'arguments'; let sourceCommit = null; let npm; let source;
+  let phase = 'arguments'; let sourceCommit = null; let npm; let source; let selfTest = false;
   try {
-    const selfTest = argv[0] === '--self-test';
+    selfTest = argv[0] === '--self-test';
     const args = selfTest ? argv.slice(1) : argv;
     ensure(args.length === 2 && args[0] === '--private-output');
     phase = 'preflight';
@@ -261,7 +268,7 @@ export async function main(argv = process.argv.slice(2)) {
       writeFileSync(join(fixture, 'fixture.js'), 'export const answer = 42;\n', { mode: 0o600 });
       preparePublicMount(fixture);
       const clean = scan(run, fixture, rulesDirectory); const cleanResult = sourceVerdict(clean.exit, clean.text);
-      writeFileSync(join(fixture, 'fixture.js'), 'export function execute(untrusted) { return eval(untrusted); }\n', { mode: 0o600 });
+      writeFileSync(join(fixture, 'fixture.js'), 'eval(location.search);\n', { mode: 0o600 });
       const found = scan(run, fixture, rulesDirectory); const findingResult = sourceVerdict(found.exit, found.text);
       ensure(cleanResult.status === 'pass' && findingResult.status === 'findings' && findingResult.active > 0);
       return publicSummary({ sourceCommit, phase: 'complete', selfTest: { cleanNativeExit: clean.exit, cleanPolicyExit: 0, findingNativeExit: found.exit, findingPolicyExit: 1 } });
@@ -269,7 +276,7 @@ export async function main(argv = process.argv.slice(2)) {
     phase = 'audit'; npm = audit(run, captured.directory, output); ensure(npm.status !== 'error');
     phase = 'source'; const result = scan(run, captured.directory, rulesDirectory); source = sourceVerdict(result.exit, result.text, captured.blobs);
     return publicSummary({ sourceCommit, phase: 'complete', audit: npm, source });
-  } catch { return publicSummary({ sourceCommit, phase, audit: npm, source }); }
+  } catch { return publicSummary({ sourceCommit, phase, audit: npm, source, ...(selfTest ? { selfTest: {} } : {}) }); }
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
