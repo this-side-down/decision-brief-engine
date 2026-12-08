@@ -115,9 +115,13 @@ Any future hosted inference path requires a separate data-handling review.
 
 ## Engineering quality
 
-DBE uses React 19, TypeScript 6, Vite 8, and Tailwind 4. The required [GitHub CI check](.github/workflows/ci.yml) runs release/security-tool tests, locked dependency installation, the strict Mock evaluator with a JSON parse check, and `npm run check` on Node 22.
+[![Main commit signature](https://github.com/this-side-down/decision-brief-engine/actions/workflows/commit-signing.yml/badge.svg?branch=main&event=push)](https://github.com/this-side-down/decision-brief-engine/actions/workflows/commit-signing.yml?query=branch%3Amain+event%3Apush)
+
+DBE uses React 19, TypeScript 6, Vite 8, and Tailwind 4. The required [GitHub CI check](.github/workflows/ci.yml) verifies the approved signing policy, then runs release/security-tool tests, locked dependency installation, the strict Mock evaluator with a JSON parse check, and `npm run check` on Node 22.
 
 Protected `main` requires both `typecheck-and-build` and Chainguard's `Enforce - Commit Signing` on current PR inputs. See [commit-signing guidance](docs/project/commit-signing.md) for GitHub-signed publication and the policy's trust limits.
+
+The [main-signature audit](.github/workflows/commit-signing.yml) independently verifies the exact commit for each push to main against the same trusted keys. The badge reports push runs on main; PR runs validate the candidate commit separately. This post-merge audit does not replace the required PR checks or authorize a release or deployment.
 
 Before contributing, run:
 

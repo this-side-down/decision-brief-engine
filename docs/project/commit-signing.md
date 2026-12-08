@@ -50,6 +50,29 @@ All commits in a PR must satisfy the policy. Adding a signed commit on top of an
 
 Dependabot normally creates GitHub-signed commits. Verify its actual result rather than trusting the bot name. Adding other trusted personal keys or keyless identities requires a reviewed policy change; never use an unrestricted identity wildcard to make a failed check pass.
 
+## Required signing-policy guard
+
+The existing required `typecheck-and-build` job runs [the policy guard](../../scripts/security/signing-policy.mjs) before dependency installation. It fails if `.chainguard/source.yaml` is missing, unreadable, not a regular file, or differs from the approved policy. This prevents accidental policy loss from leaving only a neutral no-policy result at the PR gate.
+
+The guard pins the approved file's SHA-256, normalizing CRLF to LF for Windows checkouts. Other edits, including comments or added authorities, require a reviewed update to both the policy and its expected digest. It uses Node built-ins and needs no dependency installation:
+
+```sh
+node scripts/security/signing-policy.mjs
+node --test scripts/security/signing-policy.test-node.mjs
+```
+
+Tests cover the approved policy, missing policy and altered trust, including an additional authority. The guard does not make policy or CI immutable to a maintainer who can change both through review.
+
+## Main commit signature audit
+
+The [Main commit signature workflow](../../.github/workflows/commit-signing.yml) provides separate post-merge evidence. On a push to main it checks out the exact event commit and cryptographically verifies its signature against GitHub's platform keys in a fresh public-only GPG keyring. PR runs validate the real PR head, not GitHub's synthetic merge commit; manual runs are restricted to main.
+
+The [auditor](../../scripts/security/verify-commit-signature.mjs) requires Node 22, Git, GPG and HTTPS access to the policy's public-key endpoint. It requires the expected commit to match the checkout, runs the policy guard, and fails on unsigned or invalid commits, unavailable key material or verification errors. It creates no signatures, uses no private signing key or API credentials, and prints a short verdict without raw commit or GPG output.
+
+The README badge is filtered to `branch=main` and `event=push`. A PR pass does not make it green: the first main result appears after the workflow is merged and a real push audit completes. It reports the latest audited main push, not every historical commit, human authorship or code safety.
+
+This audit detects a problem after merge; it is not an additional required merge check or GitHub's native required-signatures rule. Investigate a failing audit before a release. The audit does not roll back, publish or deploy anything, and it does not extend the release archive's SLSA assessment.
+
 ## Activation and validation
 
 Guardener [reads its configuration from the default branch](https://www.chainguard.dev/docs/chainguard/guardener/github/configuration). The PR introducing this file can still show a neutral no-policy result. It does not demonstrate hosted enforcement.
