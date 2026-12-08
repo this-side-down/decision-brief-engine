@@ -56,6 +56,26 @@ These optional developer tools require Chainguard access and available allowance
 
 This GitHub repository is the authoritative source for development, issues, pull requests, CI, and releases. The existing Vercel project is connected to GitHub and hosts the public demo. One source and review path keeps delivery simple; the earlier GitLab trial is retained as historical evidence.
 
+```mermaid
+flowchart TB
+  contributor["Contributor · Claude Code / Codex"]
+  github["GitHub · PR review and required CI"]
+  advisory["Chainguard Checks / Wolfi"]
+  archive["Signed release archive"]
+  staging["Verify archive and stage on Vercel"]
+  maintainer(["Release maintainer"])
+  production["Vercel production"]
+  browser["Browser · Mock / opt-in WebGPU"]
+
+  contributor --> github
+  advisory -.->|"Advisory feedback"| github
+  github -->|"Approved release"| archive
+  archive --> staging
+  staging -->|"Verify bytes and behavior"| maintainer
+  maintainer -->|"Promote without rebuilding"| production
+  production --> browser
+```
+
 Production serves the original static files from the [v0.4.1 signed release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1), promoted from the verified staged deployment without rebuilding. Mock remains the default, with explicit **Live in browser** opt-in. The previous working deployment is retained for rollback; the [delivery record](docs/security/supply-chain.md#verified-production-delivery) records verification and its limits. Browser inference remains experimental and requires human review.
 
 Releases require successful GitHub CI on the actual merged main revision, verification of the signed release archive, and verification of staged bytes and features. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
