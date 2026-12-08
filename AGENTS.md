@@ -16,3 +16,7 @@ When this occurs:
 3. Do not classify the initial sandbox denial as a repository blocker.
 4. Stop only if the approved retry also fails.
 5. Never delete `index.lock` without first checking for an active Git process.
+
+## Publishing signed commits
+
+Follow [commit-signing guidance](docs/project/commit-signing.md) when preparing a pull request. The source policy trusts GitHub platform signatures; an arbitrary local signed commit is not sufficient. Publish reviewed agent changes through a GitHub-signed route, then verify the actual signature, public author privacy and exact remote diff. Do not give the agent a private signing key, change global signing settings, bypass the merge gate or rewrite published history automatically. Human merge and release authority remain unchanged.
