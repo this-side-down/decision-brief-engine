@@ -58,22 +58,18 @@ This GitHub repository is the authoritative source for development, issues, pull
 
 ```mermaid
 flowchart TB
-  contributor["Contributor · Claude Code / Codex"]
-  github["GitHub · PR review and required CI"]
+  contributor["Contributor / coding agent"]
+  github["GitHub · review and required CI"]
   advisory["Chainguard Checks / Wolfi"]
   archive["Signed release archive"]
-  staging["Verify archive and stage on Vercel"]
-  maintainer(["Release maintainer"])
-  production["Vercel production"]
+  vercel["Vercel · verified static delivery"]
   browser["Browser · Mock / opt-in WebGPU"]
 
   contributor --> github
   advisory -.->|"Advisory feedback"| github
   github -->|"Approved release"| archive
-  archive --> staging
-  staging -->|"Verify bytes and behavior"| maintainer
-  maintainer -->|"Promote without rebuilding"| production
-  production --> browser
+  archive -->|"Verify, stage and human promotion"| vercel
+  vercel --> browser
 ```
 
 Production serves the original static files from the [v0.4.1 signed release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1), promoted from the verified staged deployment without rebuilding. Mock remains the default, with explicit **Live in browser** opt-in. The previous working deployment is retained for rollback; the [delivery record](docs/security/supply-chain.md#verified-production-delivery) records verification and its limits. Browser inference remains experimental and requires human review.
