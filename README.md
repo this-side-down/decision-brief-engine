@@ -35,7 +35,7 @@ The Capture Layer is generated first. After brief generation, the interface brin
 ## Status
 
 **Source version:** v0.4.1 — Browser Inference Restoration\
-**Public demo:** https://dbe.this-side-down.com/\
+**Public demo:** [https://dbe.this-side-down.com/](https://dbe.this-side-down.com/)\
 **Latest published release:** https://github.com/this-side-down/decision-brief-engine/releases/latest
 
 The public demo serves the verified v0.4.1 static bundle with Mock as the default and explicit **Live in browser** opt-in. See [CHANGELOG.md](CHANGELOG.md) for release history.
