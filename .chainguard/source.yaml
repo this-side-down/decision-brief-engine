@@ -1,0 +1,5 @@
+# Trust GitHub's platform signing keys, not a claimed author name.
+spec:
+  authorities:
+    - key:
+        kms: https://github.com/web-flow.gpg
