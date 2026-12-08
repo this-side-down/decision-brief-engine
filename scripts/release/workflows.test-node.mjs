@@ -15,12 +15,13 @@ test('required CI preserves its status and validates quality without release aut
   assert.match(ci, /permissions:\n  contents: read\n/);
   for (const required of ['node-version: 22.23.5', 'persist-credentials: false', 'package-manager-cache: false']) assert.ok(ci.includes(required), required);
   for (const [, action] of ci.matchAll(/uses: (\S+)/g)) assert.match(action, /^actions\/(checkout|setup-node)@[0-9a-f]{40}$/);
-  const toolTests = ci.indexOf('run: node --test scripts/release/*.test-node.mjs scripts/security/check.test-node.mjs');
+  const policyGuard = ci.indexOf('run: node scripts/security/signing-policy.mjs');
+  const toolTests = ci.indexOf('run: node --test scripts/release/*.test-node.mjs scripts/security/*.test-node.mjs');
   const install = ci.indexOf('run: npm ci');
   const quality = ci.indexOf('npm run --silent eval:pipeline -- --mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality > "$RUNNER_TEMP/dbe-evaluator.json"');
   const parse = ci.indexOf('JSON.parse(require(\'node:fs\').readFileSync(process.argv[1], \'utf8\'))" "$RUNNER_TEMP/dbe-evaluator.json"');
   const check = ci.indexOf('run: npm run check');
-  assert.ok(toolTests >= 0 && toolTests < install && install < quality && quality < parse && parse < check, 'Tool tests, locked install, strict Mock verdict, JSON parse and full check must all run in order');
+  assert.ok(policyGuard >= 0 && policyGuard < toolTests && toolTests < install && install < quality && quality < parse && parse < check, 'Policy guard, tool tests, locked install, strict Mock verdict, JSON parse and full check must all run in order');
   assert.match(ci, /shell: bash\n        run: \|/);
   assert.doesNotMatch(ci, /continue-on-error|\|\|\s*true|id-token|attestations|contents: write|secrets|\n\s+cache:|upload-artifact|release-provenance|gh release|git tag|npm publish|vercel|gitlab|self-hosted|pull_request_target/i);
 });
@@ -81,4 +82,20 @@ test('all external release actions are immutable official pins; no release/deplo
     }
     assert.doesNotMatch(text, /gh release|git tag|npm publish|vercel|docker push|runs-on:.*self-hosted|secrets: inherit/);
   }
+});
+
+
+test('main signature audit binds the exact commit without merge or release authority', () => {
+  const audit = workflow('commit-signing');
+  assert.match(audit, /on:\n  push:\n    branches:\n      - main\n  pull_request:\n  workflow_dispatch:\n/);
+  assert.match(audit, /github\.event_name != 'workflow_dispatch' \|\| github\.ref == 'refs\/heads\/main'/);
+  assert.match(audit, /permissions:\n  contents: read\n/);
+  const exactRevision = '${{ github.event.pull_request.head.sha || github.sha }}';
+  assert.ok(audit.includes('ref: ' + exactRevision));
+  assert.ok(audit.includes('EXPECTED_COMMIT_SHA: ' + exactRevision));
+  for (const required of ['persist-credentials: false', 'node-version: 22.23.5', 'package-manager-cache: false', 'run: node scripts/security/verify-commit-signature.mjs', 'scripts/security/signing-policy.test-node.mjs', 'scripts/security/verify-commit-signature.test-node.mjs']) assert.ok(audit.includes(required), required);
+  for (const [, action] of audit.matchAll(/uses: (\S+)/g)) assert.match(action, /^actions\/(checkout|setup-node)@[0-9a-f]{40}$/);
+  assert.doesNotMatch(audit, /continue-on-error|\|\|\s*true|id-token|attestations|contents: write|secrets|upload-artifact|npm |gh release|git tag|vercel|self-hosted|pull_request_target/i);
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /commit-signing\.yml\/badge\.svg\?branch=main&event=push/);
 });
