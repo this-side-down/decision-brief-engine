@@ -2,7 +2,7 @@
 
 [Recurring security checks](../../.github/workflows/security-checks.yml) audits the locked npm dependency graph and scans committed source with selected Semgrep Community Edition rules. It runs manually on `main` and weekly on Tuesday at 15:23 UTC. GitHub schedules can be delayed and can be disabled after repository inactivity; this is periodic feedback, not a continuous security guarantee or a new merge gate.
 
-Pull requests run deterministic privacy and failure-policy tests plus the pinned Linux engine against a disposable synthetic fixture. They do not scan repository source for findings or gain write permissions. The existing application CI and production release process are unchanged. A new manual workflow cannot run on GitHub until its file exists on the default branch: the first hosted main run remains a post-merge acceptance check in [#208](https://github.com/this-side-down/decision-brief-engine/issues/208).
+Pull requests run deterministic privacy and failure-policy tests plus the pinned Linux engine against a disposable synthetic fixture. They do not scan repository source for findings or gain write permissions. Security findings remain separate from the required application CI and production release process. [#208](https://github.com/this-side-down/decision-brief-engine/issues/208) records the completed implementation and actual-main acceptance checks.
 
 ## Run and interpret a check
 
@@ -52,6 +52,6 @@ This creates a disposable clean JavaScript fixture, then introduces a browser-UR
 
 The advisory database and the selected Community Edition source/secret-pattern rules cover known cases at the tested revision. They do not comprehensively audit upstream source, malicious packages, model weights/WASM downloads, the full Git history, runtime behavior or deployment infrastructure. Schema-complete output and a valid release signature do not establish vulnerability absence. This workflow neither certifies SLSA compliance nor extends the archive-only [build assessment](slsa-build-assessment.md).
 
-Before closing #208, merge the reviewed PR, run the new manual check on actual public `main`, link its sanitized result, and reconcile the accepted shared source into the private delivery repository. Scheduled execution is configured by the merged workflow. Candidate-equivalent local runs, PR unit tests and the synthetic Linux engine drill are separate pre-merge evidence. This change does not deploy or alter production.
+The merged workflow supplies ongoing manual and weekly checks on GitHub `main`; no second repository or source reconciliation is required. After reviewed policy or scanner changes, run the manual check on the actual merged revision and record only its sanitized result. Check scheduled-run health periodically and triage findings privately. Candidate-equivalent local runs, PR unit tests and the synthetic Linux engine drill remain distinct from an actual-main scan. These checks do not deploy or alter production.
 
 References: [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit/), [Semgrep metrics](https://docs.semgrep.dev/metrics), [GitHub manual and scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
