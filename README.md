@@ -24,7 +24,7 @@ v0.1.0 is the first public demo milestone: example gallery, export polish, Local
 
 ## Engineering quality
 
-DBE uses React 19, TypeScript 6, Vite 8, and Tailwind 4. The required [GitHub CI check](.github/workflows/ci.yml) runs `npm ci` and `npm run check` on Node 22: tests, TypeScript typecheck, and the production build.
+DBE uses React 19, TypeScript 6, Vite 8, and Tailwind 4. The required [GitHub CI check](.github/workflows/ci.yml) runs release/security-tool tests, `npm ci`, the fixed strict Mock evaluator with a JSON parse check, and `npm run check` on Node 22: tests, TypeScript typecheck, and the production build.
 
 For additional pre-push feedback, contributors and coding agents can check one gallery fixture:
 
@@ -54,15 +54,15 @@ These optional developer tools require Chainguard access and available allowance
 
 ### Production delivery
 
-Maintainers use private GitLab for primary development and release validation. This GitHub repository retains the public source history, issues, releases, and reviewed updates. The public demo is hosted on Vercel.
+This GitHub repository is the authoritative source for development, issues, pull requests, CI, and releases. The existing Vercel project is connected to GitHub and hosts the public demo. One source and review path keeps delivery simple; the earlier GitLab trial is retained as historical evidence.
 
 Production serves the original static files from the [v0.4.1 signed release](https://github.com/this-side-down/decision-brief-engine/releases/tag/v0.4.1), promoted from the verified staged deployment without rebuilding. Mock remains the default, with explicit **Live in browser** opt-in. The previous working deployment is retained for rollback; the [delivery record](docs/security/supply-chain.md#verified-production-delivery) records verification and its limits. Browser inference remains experimental and requires human review.
 
-Releases require successful GitLab main CI, reviewed public-source alignment and verification of staged bytes and features. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
+Releases require successful GitHub CI on the actual merged main revision, verification of the signed release archive, and verification of staged bytes and features. A maintainer promotes that same staged Production deployment without rebuilding. Automatic production-domain assignment stays off, and the previous production deployment is retained for rollback.
 
-See [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries, and [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) for the delivery work.
+See the [delivery architecture](docs/architecture/delivery-architecture.md) and [production delivery](docs/project/ai-native-development.md#production-delivery) for the CI, promotion, and rollback boundaries. [#210](https://github.com/this-side-down/decision-brief-engine/issues/210) records the GitHub-only simplification; [#184](https://github.com/this-side-down/decision-brief-engine/issues/184) retains the earlier delivery experiments.
 
-The [verified delivery tools](docs/security/supply-chain.md#prepare-and-check-vercel-delivery) verify the original archive and provenance, then prepare its exact static bytes as Vercel Build Output. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) covers only the archive's GitHub build under its documented platform assumptions. GitLab validation, the unsigned adapter/configuration and Vercel hosting remain outside that scope.
+The [verified delivery tools](docs/security/supply-chain.md#prepare-and-check-vercel-delivery) verify the original archive and provenance, then prepare its exact static bytes as Vercel Build Output. The [SLSA 1.2 Build L3 self-assessment](docs/security/slsa-build-assessment.md) covers only the archive's GitHub build under its documented platform assumptions. Advisory checks, the unsigned adapter/configuration, downloaded model artifacts and Vercel hosting remain outside that scope.
 
 ## v0.3 Long-Form Decision Capture
 
@@ -159,6 +159,7 @@ This is implementation guidance for the current v0 state, not a legal privacy po
 - [v0.2 Decision Trace direction](docs/product/v0.2-decision-trace-direction.md)
 - [Decision Trace schema](docs/architecture/decision-trace-schema.md)
 - [MVP architecture](docs/architecture/mvp-architecture.md)
+- [Delivery architecture](docs/architecture/delivery-architecture.md)
 - [ADR: Traceable recommendation rationale](docs/architecture/adr-traceable-recommendation-rationale.md)
 - [Conceptual data model](docs/architecture/data-model.md)
 - [AI prompt contracts](docs/ai/prompt-contracts.md)

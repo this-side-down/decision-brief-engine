@@ -66,6 +66,8 @@ Do not tag for:
 
 ## Release process
 
+GitHub is the single authoritative source for development, review, main CI and releases; the [delivery architecture](../architecture/delivery-architecture.md) separates those gates from Vercel staging and human promotion.
+
 1. Confirm the milestone work is merged to `main`.
 2. Update `CHANGELOG.md` with the release date and final notes.
 3. Run validation:

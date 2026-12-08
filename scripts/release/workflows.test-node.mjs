@@ -7,6 +7,23 @@ const validation = workflow('release-validation');
 const manual = workflow('release');
 const build = workflow('release-build');
 const provenance = workflow('release-provenance');
+const ci = workflow('ci');
+
+test('required CI preserves its status and validates quality without release authority', () => {
+  assert.match(ci, /on:\n  pull_request:\n  push:\n    branches:\n      - main\n/);
+  assert.match(ci, /\n  typecheck-and-build:\n    name: typecheck-and-build\n/);
+  assert.match(ci, /permissions:\n  contents: read\n/);
+  for (const required of ['node-version: 22.23.5', 'persist-credentials: false', 'package-manager-cache: false']) assert.ok(ci.includes(required), required);
+  for (const [, action] of ci.matchAll(/uses: (\S+)/g)) assert.match(action, /^actions\/(checkout|setup-node)@[0-9a-f]{40}$/);
+  const toolTests = ci.indexOf('run: node --test scripts/release/*.test-node.mjs scripts/security/check.test-node.mjs');
+  const install = ci.indexOf('run: npm ci');
+  const quality = ci.indexOf('npm run --silent eval:pipeline -- --mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality > "$RUNNER_TEMP/dbe-evaluator.json"');
+  const parse = ci.indexOf('JSON.parse(require(\'node:fs\').readFileSync(process.argv[1], \'utf8\'))" "$RUNNER_TEMP/dbe-evaluator.json"');
+  const check = ci.indexOf('run: npm run check');
+  assert.ok(toolTests >= 0 && toolTests < install && install < quality && quality < parse && parse < check, 'Tool tests, locked install, strict Mock verdict, JSON parse and full check must all run in order');
+  assert.match(ci, /shell: bash\n        run: \|/);
+  assert.doesNotMatch(ci, /continue-on-error|\|\|\s*true|id-token|attestations|contents: write|secrets|\n\s+cache:|upload-artifact|release-provenance|gh release|git tag|npm publish|vercel|gitlab|self-hosted|pull_request_target/i);
+});
 
 test('PR validation cannot reach signing authority; manual mode defaults to validation', () => {
   assert.match(validation, /on:\n  pull_request:\n/);
