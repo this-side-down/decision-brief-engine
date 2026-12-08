@@ -1,6 +1,6 @@
 # Delivery architecture
 
-GitHub is DBE's single source for code, issues, pull requests, required CI and releases. The existing Vercel project is connected to GitHub; production uses verified signed release files and a separate human promotion decision. Optional Chainguard tools shorten the developer feedback loop without becoming merge or deployment authority.
+GitHub is DBE's single source for code, issues, pull requests, required CI and releases. The existing Vercel project is connected to GitHub; production uses verified signed release files and a separate human promotion decision. Chainguard commit-signature verification is required for merges; workload Checks and optional Workspaces provide separate developer feedback.
 
 ```mermaid
 flowchart TB
@@ -17,20 +17,23 @@ flowchart TB
   subgraph github["GitHub · source, review and CI authority"]
     pullRequest["Repository and pull requests"]
     ci["Required PR / main CI · Node 22"]
-    reviewer(["Human reviewer"])
+    mergeGate{"Both required checks pass"}
+    reviewer(["Maintainer / reviewer"])
     main["Protected main"]
     security["Weekly / manual security scans"]
     wolfi["Manual pinned-Wolfi compatibility workflow"]
     pullRequest -->|"Current merge inputs"| ci
-    ci -->|"Tests, types, build and strict quality"| reviewer
-    reviewer -->|"Approve and merge"| main
+    ci -->|"Passing CI"| mergeGate
+    mergeGate -->|"Ready for maintainer review"| reviewer
+    reviewer -->|"Review and merge"| main
     main -->|"Actual merged revision"| ci
     main -->|"Scheduled or manual"| security
     main -.->|"Advisory compatibility"| wolfi
   end
 
-  subgraph chainguard["Chainguard · independent advisory feedback"]
-    checks["Checks · isolated microVMs via GitHub App"]
+  subgraph chainguard["Chainguard · source verification and feedback"]
+    commitVerification["Required commit-signature verification"]
+    checks["Advisory Checks · isolated microVMs via GitHub App"]
   end
 
   subgraph release["GitHub Actions · signed release boundary"]
@@ -64,6 +67,8 @@ flowchart TB
   models["External model / WASM hosts"]
 
   workingTree -->|"Branch and PR"| pullRequest
+  pullRequest -->|"Every PR commit"| commitVerification
+  commitVerification -->|"Trusted signature"| mergeGate
   pullRequest -.->|"PR merge inputs"| checks
   main -.->|"Post-merge validation"| checks
   checks -.->|"Advisory verdict"| reviewer
@@ -76,7 +81,19 @@ flowchart TB
 
 Solid arrows show source, artifact and control flow. Dashed arrows show advisory, optional and recovery paths. The reviewer and release maintainer are roles; one person may hold both. Hosted Checks evaluates PR merge inputs independently of a Workspace's potentially uncommitted working tree. GitHub CI also runs after a push to main; release decisions require its actual merged revision, not an earlier PR pass.
 
-The required check does not sign, publish or deploy. A separately approved main-only release route builds the fixed Mock-default/WebGPU-opt-in profile, then passes the artifact to an isolated signing job with no source checkout or application execution. The [SLSA 1.2 Build L3 self-assessment](../security/slsa-build-assessment.md) covers only that GitHub-built archive under its stated platform assumptions; it is not third-party certification. Advisory tools, the unsigned adapter/configuration, Vercel hosting and downloaded model/WASM artifacts are outside that assessment.
+| Control | Current role |
+| --- | --- |
+| Required GitHub CI: `typecheck-and-build` | Tests, typecheck, build, release/security-tool tests and the fixed Mock fixture's strict quality/JSON contract |
+| Required Chainguard check: `Enforce - Commit Signing` | Verify every PR commit against the trusted GitHub platform keys in [.chainguard/source.yaml](../../.chainguard/source.yaml) |
+| Chainguard workload Checks and manual pinned-Wolfi workflow | Advisory validation; neither is a required merge check |
+| Recurring dependency and source-security scans | Scheduled/manual monitoring; not a required merge check |
+| Workspaces and local evaluator commands | Optional development feedback; `--fail-on-quality` is opt-in outside the fixed CI fixture |
+
+Both required checks are bound to their expected GitHub Apps, with strict base freshness enabled. A maintainer owns review and merge; the current ruleset requires no approving reviews. The fixed Mock fixture does not establish that every generated brief passes product-quality evaluation.
+
+Commit verification is active, with signed-pass, unsigned-rejection and fresh-PR evidence recorded in [#213](https://github.com/this-side-down/decision-brief-engine/issues/213#issuecomment-7526891732). A GitHub platform signature does not prove individual human authorship, review or code safety. See [commit signing](../project/commit-signing.md) for publication and recovery guidance.
+
+The required checks do not sign, publish or deploy. Commit verification and release-archive signing are separate controls. A separately approved main-only release route builds the fixed Mock-default/WebGPU-opt-in profile, then passes the artifact to an isolated signing job with no source checkout or application execution. The [SLSA 1.2 Build L3 self-assessment](../security/slsa-build-assessment.md) covers only that GitHub-built archive under its stated platform assumptions; it is not third-party certification. Advisory tools, the unsigned adapter/configuration, Vercel hosting and downloaded model/WASM artifacts are outside that assessment.
 
 Production delivery verifies the original published archive and provenance, stages its exact static files in the existing Vercel project with automatic domain assignment disabled, then checks byte identity and browser behavior. A human promotes the same staged deployment without rebuilding. Deployment Protection remains enabled and a known good deployment is retained for rollback. An ordinary Git-triggered build does not authorize production promotion. See [production delivery](../project/ai-native-development.md#production-delivery) and the [verification record](../security/supply-chain.md#verified-production-delivery).
 

@@ -117,6 +117,8 @@ Any future hosted inference path requires a separate data-handling review.
 
 DBE uses React 19, TypeScript 6, Vite 8, and Tailwind 4. The required [GitHub CI check](.github/workflows/ci.yml) runs release/security-tool tests, locked dependency installation, the strict Mock evaluator with a JSON parse check, and `npm run check` on Node 22.
 
+Protected `main` requires both `typecheck-and-build` and Chainguard's `Enforce - Commit Signing` on current PR inputs. See [commit-signing guidance](docs/project/commit-signing.md) for GitHub-signed publication and the policy's trust limits.
+
 Before contributing, run:
 
 ```sh
@@ -131,11 +133,11 @@ Coding agents and contributors can also check one gallery fixture before pushing
 npm run --silent eval:pipeline -- --mode=mock --fixture=platform-rearchitecture-review --json --fail-on-quality
 ```
 
-Quality failures return exit `3` with parseable JSON. Unflagged mode is report-only. Local feedback is advisory; required PR CI remains the merge gate. See the [pipeline evaluation guide](docs/ai/pipeline-eval-harness.md) for diagnostics, exit codes, and evaluation modes.
+Quality failures return exit `3` with parseable JSON. Unflagged mode is report-only. Local feedback is advisory; required CI and commit-signature checks gate merges. See the [pipeline evaluation guide](docs/ai/pipeline-eval-harness.md) for diagnostics, exit codes, and evaluation modes.
 
 ### Chainguard Checks and Workspaces
 
-The optional [Chainguard check](.chainguard/ci.yaml) runs installation, strict Mock evaluation, and the full project check on GitHub PRs and main commits. The manual [Wolfi compatibility workflow](.github/workflows/wolfi-check.yml) runs `npm ci` and `npm run check` in a pinned image. Both provide advisory evidence alongside the required GitHub Actions gate.
+The optional [Chainguard check](.chainguard/ci.yaml) runs installation, strict Mock evaluation, and the full project check on GitHub PRs and main commits. The manual [Wolfi compatibility workflow](.github/workflows/wolfi-check.yml) runs `npm ci` and `npm run check` in a pinned image. Both provide advisory evidence alongside the required CI and commit-signature checks.
 
 The [Workspace environment](.chainguard/develop.yaml) provides Node 22, npm, and Claude Code. With `chainctl` installed and Workspaces enabled:
 
@@ -154,7 +156,7 @@ GitHub is the authoritative source for development, PR review, required CI, and 
 ```mermaid
 flowchart TB
   contributor["Contributor / coding agent"]
-  github["GitHub · review and required CI"]
+  github["GitHub · required CI + commit signing"]
   advisory["Chainguard Checks / Wolfi"]
   archive["Signed release archive"]
   vercel["Vercel · verified static delivery"]
