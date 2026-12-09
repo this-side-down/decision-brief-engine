@@ -19,6 +19,24 @@ type GenerationRunStatusProps = {
   runGenerationId?: number;
 };
 
+export function RunDetailsPanel({ lines }: { lines: readonly string[] }) {
+  return (
+    <div
+      aria-label="Run details"
+      className="mt-2 max-h-[min(30dvh,16rem)] min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 [overflow-wrap:anywhere] [@media(max-height:30rem)]:py-0"
+      id="generation-run-details-panel"
+      role="region"
+      tabIndex={0}
+    >
+      <ul className="space-y-1">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function GenerationRunStatus({
   liveStatusMessage,
   failureMessage,
@@ -79,7 +97,7 @@ export function GenerationRunStatus({
   return (
     <div
       aria-live="polite"
-      className="shrink-0 border-t border-slate-200 bg-white px-5 py-3 text-sm text-slate-700"
+      className="flex min-h-0 min-w-0 flex-col border-t border-slate-200 bg-white px-5 py-3 text-sm text-slate-700 [@media(max-height:30rem)]:py-1"
       role="status"
     >
       {hasLiveStatus ? <p>{liveStatusMessage}</p> : null}
@@ -89,11 +107,11 @@ export function GenerationRunStatus({
         </p>
       ) : null}
       {hasRunDetails ? (
-        <div className={hasLiveStatus || hasFailure ? "mt-2" : undefined}>
+        <div className={`flex min-h-0 flex-col${hasLiveStatus || hasFailure ? " mt-2" : ""}`}>
           <button
             aria-controls="generation-run-details-panel"
             aria-expanded={disclosureState.expanded}
-            className="flex w-full items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950/10"
+            className="flex w-full shrink-0 items-center gap-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950/10"
             onClick={() =>
               setDisclosureState((current) =>
                 runDetailsDisclosureReducer(current, {
@@ -116,18 +134,7 @@ export function GenerationRunStatus({
             </span>
           </button>
           {disclosureState.expanded ? (
-            <div
-              aria-label="Run details"
-              className="mt-2 rounded border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600"
-              id="generation-run-details-panel"
-              role="region"
-            >
-              <ul className="space-y-1">
-                {runDetails?.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
+            <RunDetailsPanel lines={runDetails ?? []} />
           ) : null}
         </div>
       ) : null}

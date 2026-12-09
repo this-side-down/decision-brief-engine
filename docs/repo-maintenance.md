@@ -4,15 +4,23 @@
 
 GitHub Actions runs on pull requests and pushes to `main`.
 
-The required CI check is `CI / typecheck-and-build`, or `typecheck-and-build` if GitHub displays the shorter name.
+The required CI check is `CI / typecheck-and-build`, or `typecheck-and-build` if GitHub displays the shorter name. The Chainguard App's `Enforce - Commit Signing` check is also required for PR merges.
 
-CI runs the canonical deterministic check:
+The [CI workflow](../.github/workflows/ci.yml) runs:
 
+- The [approved signing-policy guard](project/commit-signing.md#required-signing-policy-guard) before dependency installation
+- Dependency-free release and security-tool tests
+- `npm ci` using the committed lockfile
+- The fixed strict Mock evaluator with a JSON parse check
 - `npm run check` (tests, typecheck, and production build)
 
-The job ID and required-check name remain `typecheck-and-build` so the existing branch ruleset and deployment flow do not need to change.
+The job ID and required-check name remain `typecheck-and-build`.
 
-This repo intentionally does not include deployment automation beyond the existing Vercel integration.
+The separate [main commit signature audit](project/commit-signing.md#main-commit-signature-audit) verifies the exact main push tip after merge. It provides badge evidence, not an additional required merge check. Investigate a failing audit before a release.
+
+Chainguard workload Checks and manual Wolfi compatibility checks are advisory. [Recurring dependency and source-security checks](security/recurring-checks.md) provide scheduled or manual monitoring; they do not replace the required merge checks.
+
+[Production delivery](project/ai-native-development.md#production-delivery) verifies the signed release archive and stages its static files on Vercel without rebuilding. A human maintainer authorizes promotion of that verified deployment.
 
 ## Branch ruleset
 
@@ -45,11 +53,12 @@ Pull request settings:
 Status check settings:
 
 - Require branches to be up to date before merging: on
-- Required status check: `CI / typecheck-and-build`
+- Required status check: `typecheck-and-build` (expected source: GitHub Actions)
+- Required status check: `Enforce - Commit Signing` (expected source: Chainguard App)
 
 Do not enable:
 
-- Require signed commits
+- GitHub's native `Require signed commits` rule (separate from the required Chainguard verification check)
 - Require deployments
 - Restrict creations
 - Restrict updates
@@ -85,5 +94,5 @@ Settings -> Code security and analysis:
 Settings -> General -> Repository details:
 
 - Description: Mocked AI-native decision brief demo with a visible Capture Layer.
-- Website: https://decision-brief-engine.vercel.app/
+- Website: https://dbe.this-side-down.com/
 - Topics: `ai`, `product-management`, `decision-support`, `vite`, `react`, `typescript`
